@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Text from '../components/AppText';
 import BubbleLoader from '../components/aquarium/BubbleLoader';
 import FishSprite from '../components/aquarium/FishSprite';
 import ItemSprite from '../components/aquarium/ItemSprite';
-import WaterBackground from '../components/aquarium/WaterBackground';
-import WorqariumNav from '../components/aquarium/WorqariumNav';
+import WqScreen from '../components/wq/WqScreen';
 import { FISH_KEYS } from '../constants/fishAssets';
 import { ITEM_KEYS } from '../constants/itemAssets';
-import { COLORS, FONTS } from '../constants/theme';
+import { WQ, WQ_FONT, WQ_SHADOW } from '../constants/wq';
 import { api } from '../lib/api';
 
 // fish shown if server sends key app doesn't have image for
@@ -64,7 +64,7 @@ function Button({ label, onPress, variant = 'primary', busy = false, disabled = 
       accessibilityState={{ disabled: busy || disabled }}
     >
       {busy ? (
-        <ActivityIndicator color={isPrimary ? COLORS.pearl : COLORS.ink} />
+        <ActivityIndicator color={isPrimary ? WQ.white : WQ.ink} />
       ) : (
         <Text style={isPrimary ? styles.btnTextLight : styles.btnTextDark}>{label}</Text>
       )}
@@ -166,7 +166,7 @@ export default function StoreScreen({ navigation }) {
   const tileLabel = (thing, thingKind) => {
     if (thingKind === 'avatar' && isEquipped(thing)) return 'In use';
     if (isOwned(thing, thingKind)) return thing.price === 0 ? 'Free' : 'Owned';
-    return `${thing.price} pts`;
+    return `${thing.price}`;
   };
 
   // can user pay for picked thing
@@ -229,7 +229,7 @@ export default function StoreScreen({ navigation }) {
   }
 
   return (
-    <WaterBackground style={styles.root}>
+    <WqScreen crumb="Store" active="Store" navigation={navigation}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         {/* title and points */}
         <View style={styles.header}>
@@ -366,133 +366,90 @@ export default function StoreScreen({ navigation }) {
         )}
       </Popup>
 
-      <WorqariumNav active="Store" navigation={navigation} />
-    </WaterBackground>
+    </WqScreen>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: 20,
-    paddingTop: 56,
-    paddingBottom: 100,
-    gap: 16,
-  },
+  content: { gap: 14, padding: 12, paddingBottom: 110 },
 
   // title and points
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: {
-    color: COLORS.pearl,
-    fontFamily: FONTS.heading,
-    fontSize: 30,
-    textShadowColor: 'rgba(0,36,70,0.7)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 8,
-  },
+  header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+  title: { color: WQ.heading, fontFamily: WQ_FONT.bold, fontSize: 26 },
   pointsPill: {
+    backgroundColor: 'rgba(160,224,32,0.25)',
+    borderColor: WQ.darkGreen,
+    borderRadius: 20,
+    borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 20,
-    backgroundColor: COLORS.pearl,
-    borderWidth: 1,
-    borderColor: COLORS.glassEdge,
   },
-  pointsText: { color: COLORS.ink, fontFamily: FONTS.bodyBold, fontSize: 14 },
+  pointsText: { color: WQ.heading, fontFamily: WQ_FONT.bold, fontSize: 14 },
 
   // preview card
   preview: {
     alignItems: 'center',
-    gap: 10,
-    padding: 16,
-    borderRadius: 24,
-    backgroundColor: COLORS.pearl,
-    borderColor: COLORS.glassEdge,
+    alignSelf: 'center',
+    backgroundColor: WQ.surface,
+    borderColor: 'rgba(255,255,255,0.65)',
+    borderRadius: WQ.radius,
     borderWidth: 1,
-    shadowColor: '#002446',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    elevation: 5,
+    gap: 10,
+    padding: 14,
+    width: 220,
+    ...WQ_SHADOW,
   },
   previewImage: {
-    width: '100%',
-    height: 110,
     alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.5)',
+    borderColor: 'rgba(96,160,192,0.4)',
+    borderRadius: WQ.radiusSm,
+    borderWidth: 1,
+    height: 110,
     justifyContent: 'center',
-    borderRadius: 12,
-    backgroundColor: COLORS.foam,
+    width: '100%',
   },
-  previewName: { color: COLORS.ink, fontFamily: FONTS.bodyBold, fontSize: 15 },
-  previewNote: { color: COLORS.inkSoft, fontFamily: FONTS.body, fontSize: 13, textAlign: 'center' },
+  previewName: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 15 },
+  previewNote: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 13, textAlign: 'center' },
 
   // grids
-  panel: {
-    padding: 16,
-    borderRadius: 24,
-    backgroundColor: COLORS.pearl,
-    borderColor: COLORS.glassEdge,
-    borderWidth: 1,
-    shadowColor: '#002446',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    elevation: 5,
-  },
-  panelTitle: { color: COLORS.ink, fontFamily: FONTS.bodyBold, fontSize: 18 },
-  description: { color: COLORS.inkSoft, fontFamily: FONTS.body, fontSize: 13, marginTop: 2 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12 },
+  panel: { backgroundColor: WQ.surface, borderColor: 'rgba(255,255,255,0.65)', borderRadius: WQ.radius, borderWidth: 1, padding: 14, ...WQ_SHADOW },
+  panelTitle: { color: WQ.heading, fontFamily: WQ_FONT.bold, fontSize: 20 },
+  description: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 13, marginTop: 2 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   tile: {
-    width: '31%',
     alignItems: 'center',
-    gap: 6,
-    paddingVertical: 10,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    backgroundColor: COLORS.foam,
+    backgroundColor: 'rgba(255,255,255,0.55)',
+    borderColor: WQ.tileLine,
+    borderRadius: WQ.radiusSm,
+    borderWidth: 1,
+    gap: 4,
+    paddingVertical: 8,
+    width: '23%',
   },
-  tileSelected: { borderColor: COLORS.deepWater },
-  tileLabel: { color: COLORS.inkSoft, fontFamily: FONTS.bodyBold, fontSize: 12 },
+  tileSelected: { backgroundColor: 'rgba(255,255,255,0.95)', borderColor: WQ.ink, borderWidth: 2 },
+  // darker green than the web's #398000 so it passes contrast on the tile
+  tileLabel: { color: '#2e6600', fontFamily: WQ_FONT.bold, fontSize: 11 },
 
   // buttons
-  btn: {
-    height: 46,
-    minWidth: 120,
-    borderRadius: 999,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 20,
-  },
+  btn: { alignItems: 'center', borderRadius: 999, height: 46, justifyContent: 'center', minWidth: 120, paddingHorizontal: 20 },
   btnGrow: { flex: 1, minWidth: 0 },
   btnDim: { opacity: 0.5 },
-  btnPrimary: { backgroundColor: COLORS.deepWater },
-  btnSecondary: { borderWidth: 1.5, borderColor: COLORS.deepWater },
-  btnTextLight: { color: COLORS.pearl, fontFamily: FONTS.bodyBold, fontSize: 16 },
-  btnTextDark: { color: COLORS.ink, fontFamily: FONTS.bodyBold, fontSize: 16 },
+  btnPrimary: { backgroundColor: WQ.ink },
+  btnSecondary: { backgroundColor: WQ.mint, borderColor: 'rgba(18,64,63,0.35)', borderWidth: 1.5 },
+  btnTextLight: { color: WQ.white, fontFamily: WQ_FONT.bold, fontSize: 15 },
+  btnTextDark: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 15 },
 
   // buy popup
-  backdrop: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-    backgroundColor: 'rgba(0,0,0,0.4)',
-  },
-  popup: {
-    width: '100%',
-    maxWidth: 400,
-    alignSelf: 'center',
-    backgroundColor: COLORS.pearl,
-    borderRadius: 24,
-    padding: 24,
-    gap: 12,
-  },
-  popupTitle: { color: COLORS.ink, fontFamily: FONTS.heading, fontSize: 22, textAlign: 'center' },
-  popupImage: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center', paddingVertical: 8 },
-  popupText: { color: COLORS.inkSoft, fontFamily: FONTS.body, fontSize: 15, textAlign: 'center' },
+  backdrop: { backgroundColor: 'rgba(10,50,60,0.45)', flex: 1, justifyContent: 'center', paddingHorizontal: 24 },
+  popup: { alignSelf: 'center', backgroundColor: WQ.white, borderRadius: 24, gap: 12, maxWidth: 400, padding: 24, width: '100%' },
+  popupTitle: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 20, textAlign: 'center' },
+  popupImage: { alignItems: 'center', alignSelf: 'center', justifyContent: 'center', paddingVertical: 8 },
+  popupText: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 15, textAlign: 'center' },
   popupActions: { flexDirection: 'row', gap: 12, marginTop: 6 },
 
   // errors
-  error: { color: COLORS.coralDeep, fontFamily: FONTS.body, fontSize: 13, textAlign: 'center' },
+  error: { color: WQ.error, fontFamily: WQ_FONT.bold, fontSize: 13, textAlign: 'center' },
 });

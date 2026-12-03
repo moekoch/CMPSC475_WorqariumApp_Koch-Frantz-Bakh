@@ -1,31 +1,33 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
+import Text from '../components/AppText';
 import FishSprite from './aquarium/FishSprite';
 import { PLAYER_FISH, SEATS, SEAT_TAGS } from '../constants/gameConstants';
 import { formatBid } from '../logic/cardUtils';
 
+// light frosted panes, deep teal text and lime highlights (same as the web app's game room)
 export const AERO = {
-  panel: 'rgba(6,66,112,0.56)',
-  panelSoft: 'rgba(255,255,255,0.16)',
-  well: 'rgba(3,48,88,0.22)',
-  modal: 'rgba(244,251,255,0.97)',
-  rim: 'rgba(255,255,255,0.5)',
-  rimSoft: 'rgba(255,255,255,0.26)',
-  textMuted: 'rgba(255,255,255,0.86)',
-  ink: '#0B4A74',
-  inkSoft: '#2E6283',
-  shadow: 'rgba(0,36,70,0.55)',
-  mint: '#A8F7CF',
+  panel: 'rgba(255,255,255,0.62)',
+  panelSoft: 'rgba(255,255,255,0.5)',
+  well: 'rgba(18,64,63,0.08)',
+  modal: 'rgba(255,255,255,0.98)',
+  rim: 'rgba(255,255,255,0.85)',
+  rimSoft: 'rgba(18,64,63,0.16)',
+  textMuted: '#12403f',
+  ink: '#12403f',
+  inkSoft: '#4f6b69',
+  shadow: 'rgba(10,60,80,0.25)',
+  mint: '#a0e020',
   gold: '#FFCC4D',
   goldInk: '#4A3300',
 };
 
 const BUTTON_VARIANTS = {
-  green: { colors: ['#D5FAE8', '#74DDB2'], text: '#0A5A45' },
-  aqua: { colors: ['#E6F9FF', '#8FD9F3'], text: AERO.ink },
+  green: { colors: ['#d4f070', '#d4f070'], text: '#12403f' },
+  aqua: { colors: ['#eaf6f2', '#d3eee5'], text: '#12403f' },
 };
 
-export function Glass({ children, style, tint = AERO.panel, radius = 24, gloss = true, styles }) {
+export function Glass({ children, style, tint = AERO.panel, radius = 24, gloss = false, styles }) {
   return (
     <View style={[styles.glass, { backgroundColor: tint, borderRadius: radius }, style]}>
       {gloss && (
@@ -65,18 +67,13 @@ export function GlossButton({
       style={({ pressed }) => [
         styles.glossButton,
         small && styles.glossButtonSmall,
-        { backgroundColor: colors.colors[1], borderColor: 'rgba(255,255,255,0.9)' },
+        { backgroundColor: colors.colors[1], borderColor: 'rgba(18,64,63,0.18)' },
         disabled && styles.disabledButton,
         pressed && styles.pressed,
         style,
       ]}
     >
       <LinearGradient pointerEvents="none" colors={colors.colors} style={styles.buttonGradient} />
-      <LinearGradient
-        pointerEvents="none"
-        colors={['rgba(255,255,255,0.7)', 'rgba(255,255,255,0.05)']}
-        style={styles.glossButtonShine}
-      />
       <Text
         style={[
           styles.glossButtonText,
@@ -101,11 +98,6 @@ export function TopPill({ label, onPress, accessibilityLabel, styles }) {
       hitSlop={8}
       style={({ pressed }) => [styles.topPill, pressed && styles.pressed]}
     >
-      <LinearGradient
-        pointerEvents="none"
-        colors={['rgba(255,255,255,0.22)', 'rgba(255,255,255,0)']}
-        style={styles.buttonGradient}
-      />
       <Text style={styles.topPillText}>{label}</Text>
     </Pressable>
   );

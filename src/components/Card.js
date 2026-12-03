@@ -1,5 +1,6 @@
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { useSettings } from '../context/settings';
 import { CARD_IMAGES, SUIT_NAMES } from '../constants/gameConstants';
 
 export default function Card({
@@ -16,6 +17,7 @@ export default function Card({
   entering,
   layout,
 }) {
+  const { reduceMotion } = useSettings();
   const image = (
     <Image
       accessibilityLabel={accessibilityLabel || `${card.rank} of ${SUIT_NAMES[card.suit]}`}
@@ -28,14 +30,14 @@ export default function Card({
 
   if (!onPress) {
     return (
-      <Animated.View entering={entering} layout={layout} style={style}>
+      <Animated.View entering={reduceMotion ? undefined : entering} layout={reduceMotion ? undefined : layout} style={style}>
         {image}
       </Animated.View>
     );
   }
 
   return (
-    <Animated.View layout={layout} style={style}>
+    <Animated.View layout={reduceMotion ? undefined : layout} style={style}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}

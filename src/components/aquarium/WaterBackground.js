@@ -1,25 +1,12 @@
-// Uses the shared ocean scene by default; light-tone screens can keep the loader gradient.
+// The backdrop for the game, join and loading screens: the web app's games gradient (teal water over sand).
 
 import { LinearGradient } from 'expo-linear-gradient';
-import { Image, StyleSheet, View } from 'react-native';
-import { GRADIENTS } from '../../constants/theme';
+import { StyleSheet, View } from 'react-native';
 
-export default function WaterBackground({ children, style, imageSource, tone = 'ocean' }) {
+export default function WaterBackground({ children, style }) {
   return (
     <View style={[StyleSheet.absoluteFill, style]}>
-      {imageSource || tone === 'ocean' ? (
-        <Image
-          source={imageSource || require('../../../assets/images/backgrounds/gameOcean.jpg')}
-          resizeMode="cover"
-          style={StyleSheet.absoluteFill}
-        />
-      ) : (
-        <LinearGradient
-          colors={GRADIENTS.loader.colors}
-          locations={GRADIENTS.loader.locations}
-          style={StyleSheet.absoluteFill}
-        />
-      )}
+      <LinearGradient colors={['#a6e6df', '#6cc5c6', '#efe6c4']} locations={[0, 0.7, 1]} style={StyleSheet.absoluteFill} />
       {children}
     </View>
   );

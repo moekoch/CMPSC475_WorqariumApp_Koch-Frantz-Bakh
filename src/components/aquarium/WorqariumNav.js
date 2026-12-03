@@ -1,54 +1,59 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Text from '../../components/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS, FONTS } from '../../constants/theme';
+import { WQ, WQ_FONT } from '../../constants/wq';
 
+// bottom dock: one button per place, same places as the web app's dock.
+// `key` is what each screen passes as `active`; 'Avatar' still works and means the tank.
 const TABS = [
-  { key: 'Home', icon: 'waves', label: 'Reef', route: 'joinSession' },
-  { key: 'Games', icon: 'gamepad-variant', label: 'Games', route: 'games' },
-  { key: 'Avatar', icon: 'fish', label: 'My Fish', route: 'avatar' },
-  { key: 'Store', icon: 'treasure-chest', label: 'Store', route: 'store' },
-  { key: 'Settings', icon: 'cog', label: 'Settings', route: 'settings' },
+  { key: 'Home', icon: 'map-outline', label: 'Map', route: 'activeSession' },
+  { key: 'Tank', icon: 'water-outline', label: 'Tank', route: 'tank' },
+  { key: 'Library', icon: 'library-outline', label: 'Library', route: 'library' },
+  { key: 'Games', icon: 'game-controller-outline', label: 'Games', route: 'games' },
+  { key: 'Store', icon: 'storefront-outline', label: 'Store', route: 'store' },
+  { key: 'Settings', icon: 'settings-outline', label: 'Settings', route: 'settings' },
 ];
 
-/** Floating glass navigation with a bright, compact active-tab state. */
+// how much room a screen must leave at the bottom so nothing hides behind the dock
+// (dock card = 56 tall + 16 padding + 2 border, sitting above the phone's bottom edge)
+export function useDockSpace() {
+  const insets = useSafeAreaInsets();
+  return Math.max(insets.bottom, 10) + 74 + 8;
+}
+
+// Rounded card with one button per place. The open place is deep teal, the others are mint.
 export default function WorqariumNav({ active, onNavigate, navigation }) {
   const insets = useSafeAreaInsets();
+  const current = active === 'Avatar' ? 'Tank' : active;
 
   return (
-    <View style={[styles.wrap, { bottom: Math.max(insets.bottom, 14) }]}>
-      <View style={styles.bar}>
+    <View style={[styles.wrap, { bottom: Math.max(insets.bottom, 10) }]} pointerEvents="box-none">
+      <View style={styles.card}>
         {TABS.map((tab) => {
-          const isActive = active === tab.key;
+          const isActive = current === tab.key;
           return (
             <Pressable
               key={tab.key}
               onPress={() => {
-                if (onNavigate) {
-                  onNavigate(tab.key);
-                } else {
-                  navigation?.replace(tab.route);
-                }
+                if (isActive) return;
+                if (onNavigate) onNavigate(tab.key);
+                else navigation?.replace?.(tab.route);
               }}
-              style={({ pressed }) => [styles.tab, pressed && styles.pressed]}
-              hitSlop={8}
+              style={({ pressed }) => [
+                styles.tab,
+                isActive && styles.tabActive,
+                pressed && styles.pressed,
+              ]}
+              hitSlop={4}
               accessibilityRole="button"
               accessibilityLabel={tab.label}
               accessibilityState={{ selected: isActive }}
             >
-              {isActive && (
-                <LinearGradient colors={['#D5FAE8', '#74DDB2']} style={styles.activeTab}>
-                  <MaterialCommunityIcons name={tab.icon} size={18} color={COLORS.deepWater} />
-                  <Text style={styles.activeLabel}>{tab.label}</Text>
-                </LinearGradient>
-              )}
-              {!isActive && (
-                <>
-                  <MaterialCommunityIcons name={tab.icon} size={20} color={COLORS.foam} />
-                  <Text style={styles.label}>{tab.label}</Text>
-                </>
-              )}
+              <Ionicons name={tab.icon} size={22} color={isActive ? WQ.white : WQ.ink} />
+              <Text style={[styles.label, isActive && styles.labelActive]} numberOfLines={1}>
+                {tab.label}
+              </Text>
             </Pressable>
           );
         })}
@@ -58,37 +63,33 @@ export default function WorqariumNav({ active, onNavigate, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', left: 12, right: 12, bottom: 14 },
-  bar: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(4,48,82,0.82)',
-    borderColor: 'rgba(255,255,255,0.38)',
+  wrap: { position: 'absolute', left: 10, right: 10, bottom: 10, zIndex: 20 },
+  card: {
+    flexDirection: 'row',
+    gap: 6,
+    padding: 8,
+    backgroundColor: WQ.surfaceStrong,
+    borderColor: WQ.line,
     borderRadius: 28,
     borderWidth: 1,
-    elevation: 12,
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    overflow: 'hidden',
-    paddingHorizontal: 5,
-    paddingVertical: 8,
-    shadowColor: '#002446',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.32,
-    shadowRadius: 12,
+    elevation: 8,
+    shadowColor: '#0a3c50',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.14,
+    shadowRadius: 14,
   },
-  tab: { alignItems: 'center', flex: 1, justifyContent: 'center', minHeight: 48 },
-  activeTab: {
+  tab: {
     alignItems: 'center',
-    borderColor: 'rgba(255,255,255,0.86)',
-    borderRadius: 20,
-    borderWidth: 1,
-    flexDirection: 'row',
+    backgroundColor: WQ.mint,
+    borderRadius: 18,
+    flex: 1,
     gap: 4,
     justifyContent: 'center',
-    minHeight: 40,
-    paddingHorizontal: 7,
+    minHeight: 56,
+    paddingVertical: 6,
   },
-  label: { color: 'rgba(255,255,255,0.94)', fontFamily: FONTS.body, fontSize: 12, marginTop: 3 },
-  activeLabel: { color: COLORS.deepWater, fontFamily: FONTS.bodyBold, fontSize: 12 },
-  pressed: { opacity: 0.78, transform: [{ scale: 0.97 }] },
+  tabActive: { backgroundColor: WQ.ink },
+  label: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 10 },
+  labelActive: { color: WQ.white },
+  pressed: { opacity: 0.8, transform: [{ scale: 0.97 }] },
 });

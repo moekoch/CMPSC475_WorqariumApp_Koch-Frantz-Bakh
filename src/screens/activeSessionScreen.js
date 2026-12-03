@@ -1,291 +1,193 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ImageBackground, Pressable, StyleSheet, View } from 'react-native';
+import Text from '../components/AppText';
 import BubbleLoader from '../components/aquarium/BubbleLoader';
-import FishSprite from '../components/aquarium/FishSprite';
-import SwimmingFish from '../components/aquarium/SwimmingFish';
-import WaterBackground from '../components/aquarium/WaterBackground';
-import WorqariumNav from '../components/aquarium/WorqariumNav';
-import { FISH_KEYS } from '../constants/fishAssets';
-import { COLORS, FONTS } from '../constants/theme';
+import ChatBar from '../components/wq/ChatBar';
+import WqFish from '../components/wq/WqFish';
+import { useDockSpace } from '../components/aquarium/WorqariumNav';
+import WqScreen from '../components/wq/WqScreen';
+import { WQ, WQ_FONT } from '../constants/wq';
 import { useSession } from '../hooks/useSession';
 import { clearToken } from '../lib/api';
 
-// everyone shares one session
+// the Map is the shared "main" room (same room name as the web app)
 const SESSION_ID = 'main';
 
-// fish size on screen
-const FISH_WIDTH = 72;
-const FISH_HEIGHT = 44;
+// size of the map picture, used to line the doors up with the artwork
+const MAP_WIDTH = 900;
+const MAP_HEIGHT = 1600;
 
-// time to swim to spot
-const SWIM_MS = 800;
+// where fish may swim (fractions of the map), same as the web app
+const SWIM_BOUNDS = { minX: 0.04, maxX: 0.96, minY: 0.12, maxY: 0.95 };
 
-// fish image to draw for avatarKey from server
-const fishKeyFor = (avatarKey) => FISH_KEYS.includes(avatarKey) ? avatarKey : (FISH_KEYS[0] ?? null);
+// The three doors on the map. `hit` is the tappable area over the artwork and `swimTo` is where
+// your fish swims before the door opens. All numbers are fractions of the map picture.
+const HOTSPOTS = [
+  { id: 'library', label: 'Library', blurb: 'Co-working', route: 'library', labelAtTop: true,
+    hit: { left: 0.08, top: 0.62, width: 0.84, height: 0.36 }, swimTo: { x: 0.45, y: 0.9 } },
+  { id: 'tank', label: 'Your Tank', blurb: 'Your own space', route: 'tank',
+    hit: { left: 0.15, top: 0.35, width: 0.35, height: 0.23 }, swimTo: { x: 0.31, y: 0.6 } },
+  { id: 'games', label: 'Games', blurb: 'Friendly rounds', route: 'games',
+    hit: { left: 0.51, top: 0.165, width: 0.37, height: 0.165 }, swimTo: { x: 0.63, y: 0.34 } },
+];
 
-// fish and username gliding to player
-function SessionFish({ player, areaWidth, areaHeight, isSelf }) {
-    // top-left corner of fish
-    const position = useRef(new Animated.ValueXY({ x: 0, y: 0})).current;
-
-    // first position set instantly, swim later
-    const hasPlaced = useRef(false);
-    useEffect(() => {
-        // wait until water area measured
-        if (!areaWidth || !areaHeight) return;
-
-        // turn positions 0-1 to pixels
-        const target = {
-            x: player.x * areaWidth - FISH_WIDTH / 2,
-            y: player.y * areaHeight - FISH_HEIGHT / 2
-        };
-
-        // first time place instantly
-        if (!hasPlaced.current) {
-            position.setValue(target);
-            hasPlaced.current = true;
-            return;
-        }
-
-        // swim to new position
-        Animated.timing(position, {
-            toValue: target,
-            duration: SWIM_MS,
-            useNativeDriver: true
-        }).start();
-    }, [player.x, player.y, areaWidth, areaHeight, position]);
-
-    return (
-        // let taps pass through to water area
-        <Animated.View
-            pointerEvents="none"
-            style={[
-                styles.fish,
-                { transform: position.getTranslateTransform() }
-            ]}
-        >
-            <FishSprite
-                fishKey={fishKeyFor(player.avatarKey)}
-                width={FISH_WIDTH}
-                style={{ top: 0, left: 0 }}
-            />
-
-            {/* username under fish */}
-            <View style={styles.nameWrap}>
-                <Text style={[
-                    styles.name,
-                    isSelf && styles.nameSelf
-                ]} numberOfLines={1}>
-                    {player.username}
-                </Text>
-            </View>
-        </Animated.View>
-    );
-}
-
-const FISH_COUNT = 10;
-const CLOSE_IN_FRONT = false;
-
-// share = rough fraction of the school; size/speed are [min, max]
-const LAYERS = {
-  far:   { share: 0.30, size: [36, 55],   speed: [22, 32], opacity: 0.55 },
-  mid:   { share: 0.42, size: [56, 80],   speed: [34, 46], opacity: 0.9 },
-  close: { share: 0.28, size: [100, 150], speed: [50, 70], opacity: 1 },
-};
-const LAYER_RANK = { far: 0, mid: 1, close: 2 };
-
-const rand = (min, max) => min + Math.random() * (max - min);
-
-const shuffle = (arr) => {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-};
-
-function makeSchool(n) {
-  const close = Math.round(n * LAYERS.close.share);
-  const far = Math.round(n * LAYERS.far.share);
-  const mid = n - close - far;
-  const layers = shuffle([
-    ...Array(close).fill('close'),
-    ...Array(far).fill('far'),
-    ...Array(mid).fill('mid'),
-  ]);
-  return layers.map((layer, id) => {
-    const L = LAYERS[layer];
-    return {
-      id,
-      layer,
-      w: Math.round(rand(...L.size)),
-      speed: rand(...L.speed),
-      opacity: L.opacity,
-    };
-  });
-}
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 export default function ActiveSessionScreen({ navigation }) {
-    const keyAt = (i) => (FISH_KEYS.length ? FISH_KEYS[i % FISH_KEYS.length] : null);
-    
-    const [school] = useState(() => makeSchool(FISH_COUNT));
+  // join the map and get every fish
+  const session = useSession(SESSION_ID);
+  const dockSpace = useDockSpace();
+  const { self, players, error, move, chatBubbles } = session;
 
-    const isFront = (s) => CLOSE_IN_FRONT && s.layer === 'close';
-      const backFish = school
-        .filter((s) => !isFront(s))
-        .sort((a, b) => LAYER_RANK[a.layer] - LAYER_RANK[b.layer]); // far drawn first
-      const frontFish = school.filter(isFront);
-    
-      const renderFish = (s) => (
-        <SwimmingFish
-          key={s.id}
-          fishKey={keyAt(s.id)}
-          width={s.w}
-          speed={s.speed}
-          opacity={s.opacity}
-          elevation={isFront(s) ? 20 : 0}
-        />
-      );
+  // size of the map area on screen (it fills the screen, so the picture is cropped to fit)
+  const [area, setArea] = useState({ width: 0, height: 0 });
 
+  // where the cropped picture sits inside the area, so doors line up with the artwork
+  const scale = area.width ? Math.max(area.width / MAP_WIDTH, area.height / MAP_HEIGHT) : 0;
+  const picture = {
+    width: MAP_WIDTH * scale,
+    height: MAP_HEIGHT * scale,
+    left: (area.width - MAP_WIDTH * scale) / 2,
+    top: (area.height - MAP_HEIGHT * scale) / 2,
+  };
 
-    // join session and get all fish
-    const { self, players, error, move } = useSession(SESSION_ID);
+  // timer for "swim to a door, then go in"
+  const arrivalTimer = useRef(null);
+  useEffect(() => () => clearTimeout(arrivalTimer.current), []);
 
-    // size of water area
-    const [area, setArea] = useState({ width: 0, height: 0 });
+  // server rejected the token, so go back to login
+  useEffect(() => {
+    if (error === 'unauthorized') {
+      clearToken().then(() => navigation?.replace?.('login'));
+    }
+  }, [error, navigation]);
 
-    // server rejected token so go back to login
-    useEffect(() => {
-        if (error === 'unauthorized') {
-            clearToken().then(() =>
-                navigation?.replace?.('login')
-            );
-        }
-    }, [error, navigation]);
-
-    // swim where user taps
-    const handlePress = (e) => {
-        if (!area.width || !area.height) return;
-
-        move(e.nativeEvent.locationX / area.width, e.nativeEvent.locationY / area.height);
-    };
-
-    // user fish plus everyone else
-    const everyone = self ? [self, ...Object.values(players)] : Object.values(players);
-
-    return (
-        <WaterBackground style={styles.root}>
-            {/* water area */}
-            <Pressable
-                style={styles.area}
-                onLayout={(e) =>
-                    setArea({
-                        width: e.nativeEvent.layout.width,
-                        height: e.nativeEvent.layout.height
-                    })
-                }
-                onPress={handlePress}
-                accessibilityRole="button"
-                accessibilityLabel={
-                    self
-                        ? `Active session with ${everyone.map((player) => player.username).join(', ')}`
-                        : 'Connecting to the active session'
-                }
-                accessibilityHint="Moves your fish to the tapped location"
-                accessibilityLiveRegion="polite"
-            >
-                {/* status message */}
-                {!self && !error && (
-                    <BubbleLoader label="Diving in..." style={styles.loading} />
-                )}
-                {!!error && error !== 'unauthorized' && (
-                    <Text
-                        accessibilityRole="alert"
-                        style={[
-                            styles.message,
-                            styles.error
-                        ]}
-                    >
-                        {error}
-                    </Text>
-                )}
-
-                {/* idle fish swim around the session */}
-                {backFish.map(renderFish)}
-
-                {/* one fish per player */}
-                {everyone.map((player) => (
-                    <SessionFish
-                        key={player.id}
-                        player={player}
-                        areaWidth={area.width}
-                        areaHeight={area.height}
-                        isSelf={player.id === self?.id}
-                    />
-                ))}
-
-                {frontFish.map(renderFish)}
-            </Pressable>
-
-            {/* bottom nav bar */}
-            <WorqariumNav active="Home" navigation={navigation} />
-        </WaterBackground>
+  // swim to where the user tapped
+  const handleStagePress = (event) => {
+    if (!self || !area.width) return;
+    clearTimeout(arrivalTimer.current); // changed their mind about a door
+    move(
+      clamp(event.nativeEvent.locationX / area.width, SWIM_BOUNDS.minX, SWIM_BOUNDS.maxX),
+      clamp(event.nativeEvent.locationY / area.height, SWIM_BOUNDS.minY, SWIM_BOUNDS.maxY),
     );
+  };
+
+  // swim to a door, then go inside
+  const goTo = (hotspot) => {
+    clearTimeout(arrivalTimer.current);
+    if (!self) {
+      navigation?.replace?.(hotspot.route);
+      return;
+    }
+    move(
+      clamp((picture.left + hotspot.swimTo.x * picture.width) / area.width, 0, 1),
+      clamp((picture.top + hotspot.swimTo.y * picture.height) / area.height, 0, 1),
+    );
+    arrivalTimer.current = setTimeout(() => navigation?.replace?.(hotspot.route), 1000);
+  };
+
+  const everyone = self ? [self, ...Object.values(players)] : Object.values(players);
+
+  return (
+    <WqScreen crumb="Map" active="Home" navigation={navigation} username={self?.username}>
+      <View style={[styles.content, { paddingBottom: dockSpace }]}>
+        {/* the map fills the screen */}
+        <ImageBackground
+          source={require('../../assets/images/backgrounds/mapPortrait.jpg')}
+          resizeMode="cover"
+          style={styles.stage}
+          imageStyle={styles.stageImage}
+          onLayout={(e) => setArea({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
+        >
+          {/* tap the water to swim */}
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={handleStagePress}
+            accessibilityLabel="The Commons. Tap the water to swim."
+          />
+
+          {/* tap a part of the picture to go there */}
+          {area.width > 0 && HOTSPOTS.map((hotspot) => (
+            <Pressable
+              key={hotspot.id}
+              onPress={() => goTo(hotspot)}
+              style={[styles.hotspot, hotspot.labelAtTop && styles.hotspotTop, {
+                left: picture.left + hotspot.hit.left * picture.width,
+                top: picture.top + hotspot.hit.top * picture.height,
+                width: hotspot.hit.width * picture.width,
+                height: hotspot.hit.height * picture.height,
+              }]}
+              accessibilityRole="button"
+              accessibilityLabel={`${hotspot.label}. ${hotspot.blurb}`}
+            >
+              <View style={styles.hotspotLabel}>
+                <Text style={styles.hotspotName}>{hotspot.label}</Text>
+                <Text style={styles.hotspotBlurb} numberOfLines={1}>{hotspot.blurb}</Text>
+              </View>
+            </Pressable>
+          ))}
+
+          {/* one fish per player */}
+          {everyone.map((player) => (
+            <WqFish
+              key={player.id}
+              player={player}
+              areaWidth={area.width}
+              areaHeight={area.height}
+              isSelf={player.id === self?.id}
+              tint={player.avatarColor}
+              chatText={chatBubbles[player.id]?.text}
+            />
+          ))}
+
+          {/* title chip */}
+          <View style={styles.titleChip} pointerEvents="none">
+            <Text accessibilityRole="header" style={styles.title}>Glasshouse Commons</Text>
+            <Text style={styles.subtitle}>{everyone.length} fish here</Text>
+          </View>
+
+          {!self && !error && <View style={styles.status}><BubbleLoader label="Diving in…" /></View>}
+          {!!error && error !== 'unauthorized' && (
+            <Text accessibilityRole="alert" style={styles.error}>{error}</Text>
+          )}
+        </ImageBackground>
+        <ChatBar chat={session} />
+      </View>
+    </WqScreen>
+  );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  area: { flex: 1, overflow: 'hidden' },
-  loading: {
-    left: 0,
-    position: 'absolute',
-    right: 0,
-    top: '35%',
-  },
-  message: {
-    position: 'absolute',
-    top: '45%',
-    left: 0,
-    right: 0,
-    textAlign: 'center',
-    fontFamily: FONTS.bodyBold,
-    fontSize: 16,
-    color: COLORS.pearl,
-    textShadowColor: 'rgba(0,36,70,0.7)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 4,
-  },
-  error: {
-    backgroundColor: 'rgba(3,43,76,0.9)',
-    borderRadius: 12,
-    color: COLORS.pearl,
-    overflow: 'hidden',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  fish: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    width: FISH_WIDTH,
-    height: FISH_HEIGHT,
-  },
-  nameWrap: {
-    position: 'absolute',
-    top: FISH_HEIGHT + 2,
-    left: -24,
-    width: FISH_WIDTH + 48,
+  // leaves room for the dock under the map
+  content: { flex: 1, paddingHorizontal: 10, paddingTop: 10 },
+  stage: { borderRadius: 22, flex: 1, overflow: 'hidden' },
+  stageImage: { borderRadius: 22 },
+  hotspot: { alignItems: 'center', borderRadius: 14, justifyContent: 'flex-end', position: 'absolute' },
+  // the Library door is near the bottom of the map, so its label sits on top of the dome instead
+  hotspotTop: { justifyContent: 'flex-start' },
+  hotspotLabel: {
     alignItems: 'center',
-  },
-  name: {
-    fontFamily: FONTS.body,
-    fontSize: 12,
-    color: COLORS.ink,
-    backgroundColor: 'rgba(255,255,255,0.75)',
+    backgroundColor: 'rgba(255,255,255,0.88)',
+    borderRadius: 14,
+    marginBottom: 6,
+    marginTop: 6,
+    maxWidth: '100%',
     paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 10,
-    overflow: 'hidden',
+    paddingVertical: 3,
   },
-  nameSelf: { fontFamily: FONTS.bodyBold },
+  hotspotName: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 12 },
+  hotspotBlurb: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 10 },
+  titleChip: {
+    backgroundColor: 'rgba(255,255,255,0.85)',
+    borderRadius: 14,
+    left: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    position: 'absolute',
+    top: 10,
+  },
+  title: { color: WQ.heading, fontFamily: WQ_FONT.bold, fontSize: 15 },
+  subtitle: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 11 },
+  status: { alignItems: 'center', bottom: 0, justifyContent: 'center', left: 0, position: 'absolute', right: 0, top: 0 },
+  error: { alignSelf: 'center', backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: 12, bottom: 12, color: WQ.error, fontFamily: WQ_FONT.bold, fontSize: 13, overflow: 'hidden', paddingHorizontal: 12, paddingVertical: 6, position: 'absolute' },
 });

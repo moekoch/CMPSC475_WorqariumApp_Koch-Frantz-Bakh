@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import Text from '../components/AppText';
 import { FadeInUp } from 'react-native-reanimated';
 import { DIFFICULTY_LABELS, SUIT_NAMES } from '../constants/gameConstants';
 import { formatBid } from '../logic/cardUtils';

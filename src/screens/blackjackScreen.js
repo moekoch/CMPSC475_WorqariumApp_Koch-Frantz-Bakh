@@ -1,16 +1,10 @@
 import { useState } from 'react';
-import {
-  Image,
-  Modal,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Image, Modal, ScrollView, StyleSheet, View } from 'react-native';
+import Text from '../components/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AERO, Glass, GlossButton, TopPill } from '../components/SpadesUI';
 import WaterBackground from '../components/aquarium/WaterBackground';
-import { COLORS, FONTS } from '../constants/theme';
+import { FONTS } from '../constants/theme';
 
 const CARD_BACK = require('../../assets/images/cards/gray_back.png');
 const SHARK = require('../../assets/images/fish/shark.png');
@@ -355,12 +349,9 @@ const styles = StyleSheet.create({
     width: 96,
   },
   title: {
-    color: COLORS.pearl,
+    color: '#12403f',
     fontFamily: FONTS.heading,
     fontSize: 30,
-    textShadowColor: AERO.shadow,
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 8,
   },
   topPill: {
     alignItems: 'center',
@@ -375,7 +366,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 96,
   },
-  topPillText: { color: COLORS.pearl, fontFamily: FONTS.bodyBold, fontSize: 13 },
+  topPillText: { color: '#12403f', fontFamily: FONTS.bodyBold, fontSize: 13 },
   pressed: { opacity: 0.85, transform: [{ scale: 0.97 }] },
   glass: {
     borderColor: AERO.rim,
@@ -393,13 +384,10 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   message: {
-    color: COLORS.pearl,
+    color: '#12403f',
     fontFamily: FONTS.bodyBold,
     fontSize: 14,
     textAlign: 'center',
-    textShadowColor: AERO.shadow,
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 3,
   },
   dealerArea: {
     flex: 1,
@@ -416,14 +404,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 8,
   },
-  handTitle: { color: COLORS.pearl, fontFamily: FONTS.heading, fontSize: 18 },
-  score: { color: AERO.mint, fontFamily: FONTS.bodyBold, fontSize: 13 },
+  handTitle: { color: '#12403f', fontFamily: FONTS.heading, fontSize: 18 },
+  score: { color: '#2e6600', fontFamily: FONTS.bodyBold, fontSize: 13 },
   cardRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 2 },
   card: { width: 56, height: 82, borderRadius: 7, marginRight: 7 },
   playerArea: {
     flex: 1,
     justifyContent: 'center',
-    backgroundColor: 'rgba(3,48,88,0.3)',
+    backgroundColor: 'rgba(255,255,255,0.62)',
     borderColor: AERO.rimSoft,
     borderRadius: 18,
     borderWidth: 1,

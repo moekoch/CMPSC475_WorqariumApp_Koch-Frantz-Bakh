@@ -1,8 +1,9 @@
-import React from 'react';
 import { useScreenNav } from '@/hooks/useScreenNav';
-import AvatarScreen from '@/screens/avatarScreen';
+import TankScreen from '@/screens/tankScreen';
+import React from 'react';
 
+// old "My Fish" page now lives in tank
 export default function AvatarRoute() {
   const navigation = useScreenNav();
-  return <AvatarScreen navigation={navigation} />;
+  return <TankScreen navigation={navigation} />;
 }

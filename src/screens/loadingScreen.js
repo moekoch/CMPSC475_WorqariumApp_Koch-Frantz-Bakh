@@ -9,7 +9,8 @@
 // into the loader from Login.
 
 import { useEffect, useRef } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Text from '../components/AppText';
 import Bubbles from '../components/aquarium/Bubbles';
 import FishSprite from '../components/aquarium/FishSprite';
 import WaterBackground from '../components/aquarium/WaterBackground';

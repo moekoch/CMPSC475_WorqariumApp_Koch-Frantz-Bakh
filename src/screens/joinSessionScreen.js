@@ -9,7 +9,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Text from '../components/AppText';
 import FishFood from '../components/aquarium/FishFood';
 import SwimmingFish from '../components/aquarium/SwimmingFish';
 import WaterBackground from '../components/aquarium/WaterBackground';

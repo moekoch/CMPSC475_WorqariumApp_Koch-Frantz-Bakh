@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
-import { Pressable, Animated, Text, StyleSheet, View } from 'react-native';
+import { Pressable, Animated, StyleSheet, View } from 'react-native';
+import Text from '../../components/AppText';
 import { COLORS, FONTS } from '../../constants/theme';
 
 /**

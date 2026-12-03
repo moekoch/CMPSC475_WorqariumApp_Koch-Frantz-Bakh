@@ -1,13 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  Image,
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Text from '../components/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Card from '../components/Card';
 import { AERO, Glass, GlossButton, TopPill } from '../components/GoFishUI';
@@ -459,15 +452,9 @@ export default function GoFishScreen({ navigation }) {
 }
 
 const textGlow = {
-  textShadowColor: 'rgba(0,36,70,0.8)',
-  textShadowOffset: { width: 0, height: 2 },
-  textShadowRadius: 4,
 };
 
 const titleGlow = {
-  textShadowColor: 'rgba(0,36,70,0.7)',
-  textShadowOffset: { width: 0, height: 3 },
-  textShadowRadius: 6,
 };
 
 const styles = StyleSheet.create({
@@ -491,14 +478,14 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   backText: {
-    color: COLORS.deepWater,
+    color: '#12403f',
     fontFamily: FONTS.bodyBold,
     fontSize: 16,
     ...textGlow,
   },
   topPill: {
     alignItems: 'center',
-    backgroundColor: 'rgba(6,66,112,0.5)',
+    backgroundColor: 'rgba(255,255,255,0.62)',
     borderColor: AERO.rim,
     borderRadius: 999,
     borderWidth: 1,
@@ -510,13 +497,13 @@ const styles = StyleSheet.create({
     width: 96,
   },
   topPillText: {
-    color: '#FFFFFF',
+    color: '#12403f',
     fontFamily: FONTS.bodyBold,
     fontSize: 14,
     ...textGlow,
   },
   title: {
-    color: COLORS.surfaceFoam,
+    color: '#12403f',
     fontFamily: FONTS.heading,
     fontSize: 32,
     marginTop: 2,
@@ -524,7 +511,7 @@ const styles = StyleSheet.create({
     ...titleGlow,
   },
   subtitle: {
-    color: COLORS.inkSoft,
+    color: '#12403f',
     fontFamily: FONTS.body,
     fontSize: 14,
     textAlign: 'center',
@@ -572,13 +559,13 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   sectionTitle: {
-    color: AERO.textMuted,
+    color: '#12403f',
     fontFamily: FONTS.heading,
     fontSize: 15,
     ...textGlow,
   },
   cardCount: {
-    color: AERO.textMuted,
+    color: '#12403f',
     fontFamily: FONTS.body,
     fontSize: 13,
     ...textGlow,
@@ -598,28 +585,28 @@ const styles = StyleSheet.create({
   },
   overlapCard: { marginLeft: -20 },
   extraCards: {
-    color: AERO.textMuted,
+    color: '#12403f',
     fontFamily: FONTS.bodyBold,
     fontSize: 12,
     marginLeft: 8,
     ...textGlow,
   },
   emptyHint: {
-    color: AERO.textMuted,
+    color: '#12403f',
     fontFamily: FONTS.body,
     fontSize: 14,
     paddingVertical: 8,
     ...textGlow,
   },
   connectionHint: {
-    color: AERO.textMuted,
+    color: '#12403f',
     fontFamily: FONTS.body,
     fontSize: 12,
     marginTop: 4,
     ...textGlow,
   },
   booksText: {
-    color: AERO.mint,
+    color: '#2e6600',
     fontFamily: FONTS.bodyBold,
     fontSize: 13,
     marginTop: 7,
@@ -627,7 +614,7 @@ const styles = StyleSheet.create({
     ...textGlow,
   },
   handSubtitle: {
-    color: AERO.textMuted,
+    color: '#12403f',
     fontFamily: FONTS.body,
     fontSize: 13,
     marginTop: 4,
@@ -647,7 +634,7 @@ const styles = StyleSheet.create({
   },
   emptyPond: { opacity: 0.35 },
   pondCount: {
-    color: AERO.textMuted,
+    color: '#12403f',
     fontFamily: FONTS.body,
     fontSize: 12,
     marginTop: 4,
@@ -662,7 +649,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   messageText: {
-    color: COLORS.pearl,
+    color: '#12403f',
     fontFamily: FONTS.body,
     fontSize: 14,
     textAlign: 'center',
@@ -811,7 +798,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   newGameText: {
-    color: COLORS.deepWater,
+    color: '#12403f',
     fontFamily: FONTS.bodyBold,
     fontSize: 15,
     ...textGlow,

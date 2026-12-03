@@ -1,4 +1,5 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import Text from '../components/AppText';
 import { Easing, FadeInUp, LinearTransition } from 'react-native-reanimated';
 import { HAND_SIZE, SUIT_NAMES } from '../constants/gameConstants';
 import Card from './Card';

@@ -16,7 +16,8 @@ const ROUTES: Record<string, string> = {
   loading: '/',
   login: '/login',
   register: '/register',
-  joinSession: '/join-session',
+  // the web app goes straight from login to the map, so joinSession is the map too
+  joinSession: '/active-session',
   activeSession: '/active-session',
   games: '/games',
   blackjack: '/blackjack',
@@ -25,9 +26,12 @@ const ROUTES: Record<string, string> = {
   spades: '/spades',
   spadesFriend: '/spades-friend',
   tictactoe: '/tictactoe',
-  avatar: '/avatar',
+  avatar: '/tank',
+  tank: '/tank',
+  library: '/library',
   store: '/store',
   settings: '/settings',
+  friends: '/friends',
   botQuery: '/bot-query',
 };
 

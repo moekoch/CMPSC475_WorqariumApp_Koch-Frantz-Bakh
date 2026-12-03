@@ -1,17 +1,9 @@
 import { useState } from 'react';
-import {
-	ActivityIndicator,
-	KeyboardAvoidingView,
-	Platform,
-	StyleSheet,
-	Text,
-	TextInput,
-	TouchableOpacity,
-	View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
+import Text from '../components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import WaterBackground from '../components/aquarium/WaterBackground';
-import { COLORS, FONTS } from '../constants/theme';
+import WqScene from '../components/wq/WqScene';
+import { WQ, WQ_FONT } from '../constants/wq';
 
 /**
  * @param {{
@@ -57,7 +49,7 @@ export default function RegisterScreen({ navigation, onRegister = null }) {
 	};
 
 	return (
-		<WaterBackground style={styles.root}>
+		<WqScene style={styles.root}>
 			<SafeAreaView style={styles.safeArea}>
 				<KeyboardAvoidingView
 					style={styles.container}
@@ -73,7 +65,7 @@ export default function RegisterScreen({ navigation, onRegister = null }) {
 							value={username}
 							onChangeText={setUsername}
 							placeholder="Choose a username"
-							placeholderTextColor={COLORS.inkFaint}
+							placeholderTextColor={WQ.text}
 							autoCapitalize="none"
 							autoCorrect={false}
 							textContentType="username"
@@ -87,7 +79,7 @@ export default function RegisterScreen({ navigation, onRegister = null }) {
 							value={email}
 							onChangeText={setEmail}
 							placeholder="you@example.com"
-							placeholderTextColor={COLORS.inkFaint}
+							placeholderTextColor={WQ.text}
 							keyboardType="email-address"
 							autoCapitalize="none"
 							autoCorrect={false}
@@ -102,7 +94,7 @@ export default function RegisterScreen({ navigation, onRegister = null }) {
 							value={password}
 							onChangeText={setPassword}
 							placeholder="Create a password"
-							placeholderTextColor={COLORS.inkFaint}
+							placeholderTextColor={WQ.text}
 							secureTextEntry
 							textContentType="newPassword"
 							accessibilityLabel="Password"
@@ -120,13 +112,13 @@ export default function RegisterScreen({ navigation, onRegister = null }) {
 							accessibilityRole="button"
 						>
 							{busy
-								? <ActivityIndicator color={COLORS.pearl} />
+								? <ActivityIndicator color={WQ.white} />
 								: <Text style={styles.primaryButtonText}>Register</Text>}
 						</TouchableOpacity>
 					</View>
 				</KeyboardAvoidingView>
 			</SafeAreaView>
-		</WaterBackground>
+		</WqScene>
 	);
 }
 
@@ -140,39 +132,39 @@ const styles = StyleSheet.create({
 		alignSelf: 'center',
 		padding: 28,
 		borderRadius: 28,
-		backgroundColor: COLORS.pearl,
+		backgroundColor: WQ.white,
 		borderWidth: 1,
-		borderColor: COLORS.glassEdge,
+		borderColor: 'rgba(255,255,255,0.65)',
 		shadowColor: '#002446',
 		shadowOffset: { width: 0, height: 8 },
 		shadowOpacity: 0.24,
 		shadowRadius: 18,
 		elevation: 8,
 	},
-	title: { color: COLORS.ink, fontFamily: FONTS.heading, fontSize: 30 },
-	subtitle: { color: COLORS.inkSoft, fontFamily: FONTS.body, fontSize: 15, marginTop: 8, marginBottom: 28 },
-	label: { color: COLORS.ink, fontFamily: FONTS.bodyBold, fontSize: 14, marginBottom: 8 },
+	title: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 30 },
+	subtitle: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 15, marginTop: 8, marginBottom: 28 },
+	label: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 14, marginBottom: 8 },
 	input: {
 		height: 50,
 		borderWidth: 1,
-		borderColor: COLORS.skylight,
+		borderColor: WQ.line,
 		borderRadius: 14,
-		backgroundColor: COLORS.foam,
-		color: COLORS.ink,
+		backgroundColor: WQ.mint,
+		color: WQ.ink,
 		paddingHorizontal: 14,
-		fontFamily: FONTS.body,
+		fontFamily: WQ_FONT.regular,
 		fontSize: 15,
 		marginBottom: 18,
 	},
-	error: { color: COLORS.coralDeep, fontFamily: FONTS.body, fontSize: 13, marginBottom: 14 },
+	error: { color: WQ.error, fontFamily: WQ_FONT.regular, fontSize: 13, marginBottom: 14 },
 	primaryButton: {
 		height: 50,
 		borderRadius: 999,
 		alignItems: 'center',
 		justifyContent: 'center',
-		backgroundColor: COLORS.deepWater,
+		backgroundColor: WQ.ink,
 		marginTop: 4,
 	},
 	disabledButton: { opacity: 0.65 },
-	primaryButtonText: { color: COLORS.pearl, fontFamily: FONTS.bodyBold, fontSize: 16 },
+	primaryButtonText: { color: WQ.white, fontFamily: WQ_FONT.bold, fontSize: 16 },
 });

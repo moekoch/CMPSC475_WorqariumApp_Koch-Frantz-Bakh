@@ -1,20 +1,11 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-	ActivityIndicator,
-	AppState,
-	KeyboardAvoidingView,
-	Platform,
-	StyleSheet,
-	Text,
-	TextInput,
-	TouchableOpacity,
-	View,
-} from 'react-native';
+import { ActivityIndicator, AppState, KeyboardAvoidingView, Platform, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
+import Text from '../components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import WaterBackground from '../components/aquarium/WaterBackground';
-import { COLORS, FONTS } from '../constants/theme';
+import WqScene from '../components/wq/WqScene';
+import { WQ, WQ_FONT } from '../constants/wq';
 
 /**
  * @param {{
@@ -144,7 +135,7 @@ const LoginScreen = ({
 	};
 
 	return (
-		<WaterBackground style={styles.root}>
+		<WqScene style={styles.root}>
 			<SafeAreaView style={styles.safeArea}>
 				<KeyboardAvoidingView
 					style={styles.container}
@@ -152,7 +143,7 @@ const LoginScreen = ({
 				>
 					<View style={styles.card}>
 						<View style={styles.brandMark}>
-							<MaterialCommunityIcons name="waves" size={27} color={COLORS.pearl} />
+							<MaterialCommunityIcons name="waves" size={27} color={WQ.white} />
 						</View>
 						<Text accessibilityRole="header" style={styles.title}>Welcome back</Text>
 						<Text style={styles.subtitle}>Dive back into your reef and meet your friends.</Text>
@@ -163,7 +154,7 @@ const LoginScreen = ({
 							value={username}
 							onChangeText={setUsername}
 							placeholder="Enter your username"
-							placeholderTextColor={COLORS.inkFaint}
+							placeholderTextColor={WQ.text}
 							keyboardType="default"
 							autoCapitalize="none"
 							autoCorrect={false}
@@ -178,7 +169,7 @@ const LoginScreen = ({
 							value={password}
 							onChangeText={setPassword}
 							placeholder="Enter your password"
-							placeholderTextColor={COLORS.inkFaint}
+							placeholderTextColor={WQ.text}
 							secureTextEntry
 							textContentType="password"
 							accessibilityLabel="Password"
@@ -195,7 +186,7 @@ const LoginScreen = ({
 							disabled={busy}
 							accessibilityRole="button"
 						>
-							{busy ? <ActivityIndicator color={COLORS.pearl} /> : <Text style={styles.primaryButtonText}>Sign in</Text>}
+							{busy ? <ActivityIndicator color={WQ.white} /> : <Text style={styles.primaryButtonText}>Sign in</Text>}
 						</TouchableOpacity>
 
 						{__DEV__ && (
@@ -231,13 +222,13 @@ const LoginScreen = ({
 								accessibilityLabel="Sign in with fingerprint"
 								hitSlop={8}
 							>
-								<MaterialCommunityIcons name="fingerprint" size={28} color={COLORS.deepWater} />
+								<MaterialCommunityIcons name="fingerprint" size={28} color={WQ.ink} />
 							</TouchableOpacity>
 						)}
 					</View>
 				</KeyboardAvoidingView>
 			</SafeAreaView>
-		</WaterBackground>
+		</WqScene>
 	);
 };
 
@@ -251,9 +242,9 @@ const styles = StyleSheet.create({
 		alignSelf: 'center',
 		padding: 28,
 		borderRadius: 28,
-		backgroundColor: COLORS.pearl,
+		backgroundColor: WQ.white,
 		borderWidth: 1,
-		borderColor: COLORS.glassEdge,
+		borderColor: 'rgba(255,255,255,0.65)',
 		shadowColor: '#002446',
 		shadowOffset: { width: 0, height: 8 },
 		shadowOpacity: 0.24,
@@ -266,65 +257,65 @@ const styles = StyleSheet.create({
 		borderRadius: 14,
 		alignItems: 'center',
 		justifyContent: 'center',
-		backgroundColor: COLORS.deepWater,
-		borderColor: COLORS.skylight,
+		backgroundColor: WQ.ink,
+		borderColor: WQ.line,
 		borderWidth: 1,
 		marginBottom: 18,
 	},
-	brandMarkText: { color: COLORS.pearl, fontFamily: FONTS.display, fontSize: 25 },
-	title: { color: COLORS.ink, fontFamily: FONTS.heading, fontSize: 30, fontWeight: 'bold'},
-	subtitle: { color: COLORS.inkSoft, fontFamily: FONTS.body, fontSize: 15, marginTop: 8, marginBottom: 28 },
-	label: { color: COLORS.ink, fontFamily: FONTS.bodyBold, fontSize: 14, marginBottom: 8 },
+	brandMarkText: { color: WQ.white, fontFamily: WQ_FONT.extra, fontSize: 25 },
+	title: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 30, fontWeight: 'bold'},
+	subtitle: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 15, marginTop: 8, marginBottom: 28 },
+	label: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 14, marginBottom: 8 },
 	input: {
 		height: 50,
 		borderWidth: 1,
-		borderColor: COLORS.skylight,
+		borderColor: WQ.line,
 		borderRadius: 14,
-		backgroundColor: COLORS.foam,
-		color: COLORS.ink,
+		backgroundColor: WQ.mint,
+		color: WQ.ink,
 		paddingHorizontal: 14,
-		fontFamily: FONTS.body,
+		fontFamily: WQ_FONT.regular,
 		fontSize: 15,
 		marginBottom: 18,
 	},
-	error: { color: COLORS.coralDeep, fontFamily: FONTS.body, fontSize: 13, marginBottom: 14 },
+	error: { color: WQ.error, fontFamily: WQ_FONT.regular, fontSize: 13, marginBottom: 14 },
 	primaryButton: {
 		height: 50,
 		borderRadius: 999,
 		alignItems: 'center',
 		justifyContent: 'center',
-		backgroundColor: COLORS.deepWater,
+		backgroundColor: WQ.ink,
 		marginTop: 4,
 	},
 	disabledButton: { opacity: 0.65 },
-	primaryButtonText: { color: COLORS.pearl, fontFamily: FONTS.bodyBold, fontSize: 16 },
+	primaryButtonText: { color: WQ.white, fontFamily: WQ_FONT.bold, fontSize: 16 },
 	devBypassButton: {
 		alignItems: 'center',
-		borderColor: COLORS.deepWater,
+		borderColor: WQ.ink,
 		borderRadius: 10,
 		borderWidth: 1,
 		justifyContent: 'center',
 		marginTop: 12,
 		minHeight: 44,
 	},
-	devBypassText: { color: COLORS.deepWater, fontFamily: FONTS.bodyBold, fontSize: 14 },
+	devBypassText: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 14 },
 	registerPrompt: {
 		flexDirection: 'row',
 		justifyContent: 'center',
 		alignItems: 'center',
 		marginTop: 18,
 	},
-	registerPromptText: { color: COLORS.inkSoft, fontFamily: FONTS.body, fontSize: 14 },
-	registerLink: { color: COLORS.deepWater, fontFamily: FONTS.bodyBold, fontSize: 14, textDecorationLine: 'underline' },
+	registerPromptText: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 14 },
+	registerLink: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 14, textDecorationLine: 'underline' },
 	biometricButton: {
 		width: 48,
 		height: 48,
 		alignItems: 'center',
 		justifyContent: 'center',
 		borderWidth: 1,
-		borderColor: COLORS.shallow,
+		borderColor: WQ.lightBlue,
 		borderRadius: 24,
-		backgroundColor: COLORS.foam,
+		backgroundColor: WQ.mint,
 		marginTop: 16,
 		alignSelf: 'center',
 	},

@@ -1,47 +1,45 @@
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, } from 'react-native';
-import WaterBackground from '../components/aquarium/WaterBackground';
-import WorqariumNav from '../components/aquarium/WorqariumNav';
-import { COLORS, FONTS } from '../constants/theme';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
+import Text from '../components/AppText';
+import WqScreen from '../components/wq/WqScreen';
+import { WQ, WQ_FONT, WQ_SHADOW } from '../constants/wq';
+import { useSettings } from '../context/settings';
 import { api, clearToken } from '../lib/api';
 import { disconnectSocket } from '../lib/socket';
 
-// options for online status picker
-const VISIBILITY_OPTIONS = [
-  { value: 'everyone', label: 'Everyone' },
-  { value: 'friends', label: 'Friends' },
-  { value: 'nobody', label: 'No one' },
-];
+// choices for each three-way setting: [value, label]
+const TEXT_SIZES = [['standard', 'Standard'], ['large', 'Large'], ['larger', 'Larger']];
+const FOCUS_LENGTHS = [[15, '15 min'], [25, '25 min'], [45, '45 min']];
+const WHO = [['friends', 'Friends'], ['everyone', 'Everyone'], ['nobody', 'No one']];
+const CHAT_NOTIFICATIONS = [['mentions', 'Mentions'], ['all', 'All'], ['none', 'None']];
 
-// button used on card and popups
+// button used on cards and popups
 function Button({ label, onPress, variant = 'primary', busy = false, grow = false }) {
-  const buttonStyle = {
-    primary: styles.btnPrimary,
-    secondary: styles.btnSecondary,
-    danger: styles.btnDanger,
-    dangerOutline: styles.btnDangerOutline,
-  }[variant];
-
-  const textStyle = {
-    primary: styles.btnTextLight,
-    secondary: styles.btnTextDark,
-    danger: styles.btnTextLight,
-    dangerOutline: styles.btnTextDanger,
-  }[variant];
-
-  // spinner color shows on button background
-  const spinnerColor = variant === 'primary' || variant === 'danger' ? COLORS.pearl : COLORS.ink;
-
+  const isLight = variant === 'primary' || variant === 'danger';
   return (
     <Pressable
-      style={[styles.btn, buttonStyle, grow && styles.btnGrow, busy && styles.btnBusy]}
+      style={[
+        styles.btn,
+        variant === 'primary' && styles.btnPrimary,
+        variant === 'secondary' && styles.btnSecondary,
+        variant === 'danger' && styles.btnDanger,
+        variant === 'dangerOutline' && styles.btnDangerOutline,
+        grow && styles.btnGrow,
+        busy && styles.btnBusy,
+      ]}
       onPress={onPress}
       disabled={busy}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: busy }}
     >
-      {busy ? <ActivityIndicator color={spinnerColor} /> : <Text style={textStyle}>{label}</Text>}
+      {busy ? (
+        <ActivityIndicator color={isLight ? WQ.white : WQ.ink} />
+      ) : (
+        <Text style={[styles.btnText, isLight && styles.btnTextLight, variant === 'dangerOutline' && styles.btnTextDanger]}>
+          {label}
+        </Text>
+      )}
     </Pressable>
   );
 }
@@ -69,23 +67,71 @@ function PasswordField({ label, value, onChangeText, textContentType }) {
 function Popup({ visible, onClose, children }) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      {/* keep popup above keyboard */}
-      <KeyboardAvoidingView
-        style={styles.backdrop}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <KeyboardAvoidingView style={styles.backdrop} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.popup}>{children}</View>
       </KeyboardAvoidingView>
     </Modal>
   );
 }
 
-export default function SettingsScreen({ navigation }) {
-  // notifications on or off
-  const [notifications, setNotifications] = useState(true);
+// title and hint on top, the control under it
+function SettingRow({ title, hint, children }) {
+  return (
+    <View style={styles.row}>
+      <Text style={styles.rowTitle}>{title}</Text>
+      <Text style={styles.rowHint}>{hint}</Text>
+      {children}
+    </View>
+  );
+}
 
-  // who can see when user is online
-  const [visibility, setVisibility] = useState('friends');
+// on/off setting
+function ToggleRow({ title, hint, value, onChange }) {
+  return (
+    <View style={styles.row}>
+      <View style={styles.toggleLine}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.rowTitle}>{title}</Text>
+          <Text style={styles.rowHint}>{hint}</Text>
+        </View>
+        <Switch
+          value={value}
+          onValueChange={onChange}
+          trackColor={{ false: '#c3d6d2', true: WQ.ink }}
+          thumbColor={WQ.white}
+          accessibilityLabel={title}
+        />
+      </View>
+    </View>
+  );
+}
+
+// three-way choice
+function Segments({ label, value, options, onChange }) {
+  return (
+    <View style={styles.segmented} accessibilityRole="radiogroup">
+      {options.map(([optionValue, optionLabel]) => {
+        const selected = value === optionValue;
+        return (
+          <Pressable
+            key={String(optionValue)}
+            style={[styles.segment, selected && styles.segmentSelected]}
+            onPress={() => onChange(optionValue)}
+            accessibilityRole="radio"
+            accessibilityLabel={`${label}: ${optionLabel}`}
+            accessibilityState={{ selected }}
+          >
+            <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>{optionLabel}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export default function SettingsScreen({ navigation }) {
+  // settings are shared by the whole app (so text size and reduced motion apply everywhere)
+  const { settings, update, error: settingsError } = useSettings();
 
   // which popup is open
   const [popup, setPopup] = useState(null);
@@ -102,6 +148,7 @@ export default function SettingsScreen({ navigation }) {
 
   // true while waiting for server
   const [busy, setBusy] = useState(false);
+
 
   // close any popup and clear everything typed
   const closePopup = () => {
@@ -124,19 +171,14 @@ export default function SettingsScreen({ navigation }) {
 
   // check password form then save
   const handlePasswordSubmit = async () => {
-    // every field must be filled in
     if (!currentPassword || !newPassword || !confirmPassword) {
       setPasswordError('Fill in all three fields.');
       return;
     }
-
-    // new password must be long enough
     if (newPassword.length < 8) {
       setPasswordError('New password must be at least 8 characters.');
       return;
     }
-
-    // both new password fields must match
     if (newPassword !== confirmPassword) {
       setPasswordError('New passwords do not match.');
       return;
@@ -146,12 +188,7 @@ export default function SettingsScreen({ navigation }) {
     setPasswordError('');
     try {
       // server checks current password and saves new one
-      await api('/api/users/me/password', {
-        method: 'PATCH',
-        body: { currentPassword, newPassword },
-      });
-
-      // close popup
+      await api('/api/users/me/password', { method: 'PATCH', body: { currentPassword, newPassword } });
       closePopup();
     } catch (error) {
       setPasswordError(error.message);
@@ -162,7 +199,6 @@ export default function SettingsScreen({ navigation }) {
 
   // delete user account
   const handleDelete = async () => {
-    // password needed to prove account owner
     if (!deletePassword) {
       setDeleteError('Enter your password to delete your account.');
       return;
@@ -173,11 +209,8 @@ export default function SettingsScreen({ navigation }) {
     try {
       // server deletes account the token belongs to
       await api('/api/users/me', { method: 'DELETE', body: { password: deletePassword } });
-
-      // account is gone, forget token and go to login
       await leaveApp();
     } catch (error) {
-      // keep popup open to show error
       setDeleteError(error.message);
     } finally {
       setBusy(false);
@@ -185,97 +218,58 @@ export default function SettingsScreen({ navigation }) {
   };
 
   return (
-    <WaterBackground style={styles.root}>
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-      >
+    <WqScreen crumb="Settings" active="Settings" navigation={navigation}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text accessibilityRole="header" style={styles.title}>Settings</Text>
+        {!!settingsError && <Text accessibilityRole="alert" style={styles.error}>{settingsError}</Text>}
 
-        {/* card that holds all settings */}
+        {/* comfort and accessibility */}
         <View style={styles.card}>
-          {/* notifications section */}
-          <View style={styles.switchRow}>
-            <View style={styles.switchText}>
-              <Text style={styles.sectionTitle}>Notifications</Text>
-              <Text style={styles.description}>
-                {notifications ? 'You will get notifications.' : 'Notifications are off.'}
-              </Text>
-            </View>
-            <Switch
-              value={notifications}
-              onValueChange={setNotifications}
-              trackColor={{ false: COLORS.skylight, true: COLORS.deepWater }}
-              thumbColor={COLORS.pearl}
-              accessibilityLabel="Notifications"
-            />
-          </View>
+          <Text accessibilityRole="header" style={styles.cardTitle}>Comfort &amp; accessibility</Text>
+          <ToggleRow title="Reduced motion" hint="Keep bubbles and transitions still." value={settings.reducedMotion} onChange={(v) => update('reducedMotion', v)} />
+          <ToggleRow title="Ambient audio" hint="A quieter aquarium, by default." value={settings.ambientAudio} onChange={(v) => update('ambientAudio', v)} />
+          <SettingRow title="Text size" hint="Choose a comfortable reading size.">
+            <Segments label="Text size" value={settings.textSize} options={TEXT_SIZES} onChange={(v) => update('textSize', v)} />
+          </SettingRow>
+          <SettingRow title="Focus duration" hint="Make room for a pause when needed.">
+            <Segments label="Focus duration" value={settings.focusMinutes} options={FOCUS_LENGTHS} onChange={(v) => update('focusMinutes', v)} />
+          </SettingRow>
+        </View>
 
-          {/* online status three-way choice */}
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Who can see when you’re online</Text>
-            <View style={styles.segmented} accessibilityRole="radiogroup">
-              {VISIBILITY_OPTIONS.map((option) => {
-                const selected = visibility === option.value;
-                return (
-                  <Pressable
-                    key={option.value}
-                    style={[styles.segment, selected && styles.segmentSelected]}
-                    onPress={() => setVisibility(option.value)}
-                    accessibilityLabel={`Online visibility: ${option.label}`}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected }}
-                  >
-                    <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>
-                      {option.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
+        {/* privacy and notifications */}
+        <View style={styles.card}>
+          <Text accessibilityRole="header" style={styles.cardTitle}>Privacy &amp; notifications</Text>
+          <SettingRow title="Tank visitors" hint="You choose who can drop in.">
+            <Segments label="Tank visitors" value={settings.tankVisitors} options={WHO} onChange={(v) => update('tankVisitors', v)} />
+          </SettingRow>
+          <SettingRow title="Direct messages" hint="Keep your conversations comfortable.">
+            <Segments label="Direct messages" value={settings.directMessages} options={WHO} onChange={(v) => update('directMessages', v)} />
+          </SettingRow>
+          <SettingRow title="Online status" hint="Who can see when you’re online.">
+            <Segments label="Online status" value={settings.onlineStatus} options={WHO} onChange={(v) => update('onlineStatus', v)} />
+          </SettingRow>
+          <ToggleRow title="Show focus status" hint="Let friends know you are focusing." value={settings.showFocusStatus} onChange={(v) => update('showFocusStatus', v)} />
+          <SettingRow title="Chat notifications" hint="Only the messages you want.">
+            <Segments label="Chat notifications" value={settings.chatNotifications} options={CHAT_NOTIFICATIONS} onChange={(v) => update('chatNotifications', v)} />
+          </SettingRow>
+        </View>
 
-          {/* account section */}
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Account</Text>
-            <Button label="Change password" variant="secondary" onPress={() => setPopup('password')} />
-            <Button label="Log out" variant="secondary" onPress={() => setPopup('logout')} />
-            <Button label="Delete account" variant="dangerOutline" onPress={() => setPopup('delete')} />
-          </View>
+        {/* account */}
+        <View style={styles.card}>
+          <Text accessibilityRole="header" style={styles.cardTitle}>Account</Text>
+          <Button label="Change password" variant="secondary" onPress={() => setPopup('password')} />
+          <Button label="Log out" variant="secondary" onPress={() => setPopup('logout')} />
+          <Button label="Delete account" variant="dangerOutline" onPress={() => setPopup('delete')} />
         </View>
       </ScrollView>
 
       {/* change password popup */}
       <Popup visible={popup === 'password'} onClose={closePopup}>
         <Text style={styles.popupTitle}>Change password</Text>
-        <PasswordField
-          label="Current password"
-          value={currentPassword}
-          onChangeText={setCurrentPassword}
-          textContentType="password"
-        />
-        <PasswordField
-          label="New password"
-          value={newPassword}
-          onChangeText={setNewPassword}
-          textContentType="newPassword"
-        />
-        <PasswordField
-          label="Confirm new password"
-          value={confirmPassword}
-          onChangeText={setConfirmPassword}
-          textContentType="newPassword"
-        />
-
-        {/* only show error when there is one */}
-        {!!passwordError && (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {passwordError}
-          </Text>
-        )}
-
-        {/* close without saving or save */}
+        <PasswordField label="Current password" value={currentPassword} onChangeText={setCurrentPassword} textContentType="password" />
+        <PasswordField label="New password" value={newPassword} onChangeText={setNewPassword} textContentType="newPassword" />
+        <PasswordField label="Confirm new password" value={confirmPassword} onChangeText={setConfirmPassword} textContentType="newPassword" />
+        {!!passwordError && <Text accessibilityRole="alert" style={styles.error}>{passwordError}</Text>}
         <View style={styles.popupActions}>
           <Button label="Cancel" variant="secondary" onPress={closePopup} grow />
           <Button label="Save password" onPress={handlePasswordSubmit} busy={busy} grow />
@@ -296,154 +290,67 @@ export default function SettingsScreen({ navigation }) {
       <Popup visible={popup === 'delete'} onClose={closePopup}>
         <Text style={styles.popupTitle}>Delete your account?</Text>
         <Text style={styles.popupText}>This permanently deletes your account and can't be undone.</Text>
-        <PasswordField
-          label="Enter your password to confirm"
-          value={deletePassword}
-          onChangeText={setDeletePassword}
-          textContentType="password"
-        />
-
-        {/* only show error when there is one */}
-        {!!deleteError && (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {deleteError}
-          </Text>
-        )}
-
-        {/* keep account or confirm delete */}
+        <PasswordField label="Enter your password to confirm" value={deletePassword} onChangeText={setDeletePassword} textContentType="password" />
+        {!!deleteError && <Text accessibilityRole="alert" style={styles.error}>{deleteError}</Text>}
         <View style={styles.popupActions}>
           <Button label="Cancel" variant="secondary" onPress={closePopup} grow />
           <Button label="Delete account" variant="danger" onPress={handleDelete} busy={busy} grow />
         </View>
       </Popup>
-
-      <WorqariumNav active="Settings" navigation={navigation} />
-    </WaterBackground>
+    </WqScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  scroll: { flex: 1 },
-  content: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-    paddingTop: 24,
-    paddingBottom: 90,
-  },
-  title: {
-    color: COLORS.pearl,
-    fontFamily: FONTS.heading,
-    fontSize: 30,
-    marginBottom: 16,
-    textAlign: 'center',
-    textShadowColor: 'rgba(0,36,70,0.7)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 8,
-  },
-  card: {
-    backgroundColor: COLORS.pearl,
-    borderColor: COLORS.glassEdge,
-    borderRadius: 28,
-    borderWidth: 1,
-    padding: 24,
-    gap: 28,
-    shadowColor: '#002446',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.2,
-    shadowRadius: 14,
-    elevation: 6,
-  },
+  content: { gap: 14, padding: 12, paddingBottom: 110 },
+  title: { color: WQ.heading, fontFamily: WQ_FONT.bold, fontSize: 26 },
+  card: { backgroundColor: WQ.surface, borderRadius: 22, gap: 16, padding: 16, ...WQ_SHADOW },
+  cardTitle: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 18 },
 
-  // sections
-  section: { gap: 12 },
-  sectionTitle: { color: COLORS.ink, fontFamily: FONTS.bodyBold, fontSize: 16 },
-  description: { color: COLORS.inkSoft, fontFamily: FONTS.body, fontSize: 13, marginTop: 2 },
-  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 },
-  switchText: { flex: 1 },
+  // one setting
+  row: { gap: 4 },
+  rowTitle: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 15 },
+  rowHint: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 13 },
+  toggleLine: { alignItems: 'center', flexDirection: 'row', gap: 16 },
 
   // three-way choice
-  segmented: {
-    flexDirection: 'row',
-    gap: 4,
-    padding: 4,
-    borderRadius: 12,
-    backgroundColor: COLORS.foam,
-  },
-  segment: {
-    alignItems: 'center',
-    borderRadius: 8,
-    flex: 1,
-    justifyContent: 'center',
-    minHeight: 44,
-    paddingHorizontal: 4,
-    paddingVertical: 10,
-  },
-  segmentSelected: { backgroundColor: COLORS.deepWater },
-  segmentText: { color: COLORS.ink, fontFamily: FONTS.body, fontSize: 14 },
-  segmentTextSelected: { color: COLORS.pearl, fontFamily: FONTS.bodyBold },
+  segmented: { backgroundColor: WQ.mint, borderRadius: 12, flexDirection: 'row', gap: 4, marginTop: 6, padding: 4 },
+  segment: { alignItems: 'center', borderRadius: 8, flex: 1, justifyContent: 'center', minHeight: 44, paddingHorizontal: 4 },
+  segmentSelected: { backgroundColor: WQ.ink },
+  segmentText: { color: WQ.ink, fontFamily: WQ_FONT.medium, fontSize: 13 },
+  segmentTextSelected: { color: WQ.white, fontFamily: WQ_FONT.bold },
 
   // buttons
-  btn: {
-    height: 50,
-    borderRadius: 999,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-  },
+  btn: { alignItems: 'center', borderRadius: 999, justifyContent: 'center', minHeight: 48, paddingHorizontal: 20 },
   btnGrow: { flex: 1 },
-  btnBusy: { opacity: 0.65 },
-  btnPrimary: { backgroundColor: COLORS.deepWater },
-  btnSecondary: { borderWidth: 1.5, borderColor: COLORS.deepWater },
-  btnDanger: { backgroundColor: COLORS.coralDeep },
-  btnDangerOutline: { borderWidth: 1.5, borderColor: COLORS.coralDeep },
-  btnTextLight: { color: COLORS.pearl, fontFamily: FONTS.bodyBold, fontSize: 16 },
-  btnTextDark: { color: COLORS.ink, fontFamily: FONTS.bodyBold, fontSize: 16 },
-  btnTextDanger: { color: COLORS.coralDeep, fontFamily: FONTS.bodyBold, fontSize: 16 },
+  btnBusy: { opacity: 0.6 },
+  btnPrimary: { backgroundColor: WQ.ink },
+  btnSecondary: { backgroundColor: WQ.mint, borderColor: 'rgba(18,64,63,0.35)', borderWidth: 1.5 },
+  btnDanger: { backgroundColor: WQ.error },
+  btnDangerOutline: { borderColor: WQ.error, borderWidth: 1.5 },
+  btnText: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 15 },
+  btnTextLight: { color: WQ.white },
+  btnTextDanger: { color: WQ.error },
 
   // popups
-  backdrop: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-    backgroundColor: 'rgba(0,0,0,0.4)',
-  },
-  popup: {
-    width: '100%',
-    maxWidth: 400,
-    alignSelf: 'center',
-    backgroundColor: COLORS.pearl,
-    borderRadius: 24,
-    padding: 24,
-    gap: 14,
-  },
-  popupTitle: {
-    color: COLORS.ink,
-    fontFamily: FONTS.heading,
-    fontSize: 22,
-    textAlign: 'center',
-  },
-  popupText: {
-    color: COLORS.inkSoft,
-    fontFamily: FONTS.body,
-    fontSize: 15,
-    textAlign: 'center',
-  },
+  backdrop: { backgroundColor: 'rgba(10,50,60,0.45)', flex: 1, justifyContent: 'center', paddingHorizontal: 24 },
+  popup: { alignSelf: 'center', backgroundColor: WQ.white, borderRadius: 24, gap: 12, maxWidth: 400, padding: 24, width: '100%' },
+  popupTitle: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 20, textAlign: 'center' },
+  popupText: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 15, textAlign: 'center' },
   popupActions: { flexDirection: 'row', gap: 12, marginTop: 6 },
 
-  // password inputs
-  label: { color: COLORS.ink, fontFamily: FONTS.bodyBold, fontSize: 14, marginBottom: 8 },
+  // inputs and errors
+  label: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 13, marginBottom: 4 },
   input: {
-    height: 50,
-    borderWidth: 1,
-    borderColor: COLORS.skylight,
-    borderRadius: 10,
-    backgroundColor: COLORS.foam,
-    color: COLORS.ink,
-    paddingHorizontal: 14,
-    fontFamily: FONTS.body,
-    fontSize: 15,
+    backgroundColor: WQ.white,
+    borderColor: WQ.line,
+    borderRadius: WQ.radiusSm,
+    borderWidth: 1.5,
+    color: WQ.ink,
+    fontFamily: WQ_FONT.regular,
+    fontSize: 16,
+    minHeight: 46,
+    paddingHorizontal: 12,
   },
-  error: { color: COLORS.coralDeep, fontFamily: FONTS.body, fontSize: 13 },
+  error: { color: WQ.error, fontFamily: WQ_FONT.bold, fontSize: 13 },
 });

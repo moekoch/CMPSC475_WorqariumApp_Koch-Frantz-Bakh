@@ -152,11 +152,11 @@ export const GRADIENTS = {
 
 // Fonts loaded via hooks/useAppFonts.js (@expo-google-fonts/baloo-2 + quicksand)
 export const FONTS = {
-  display: 'Baloo2_700Bold',
-  heading: 'Baloo2_600SemiBold',
-  body: 'Quicksand_500Medium',
-  bodyBold: 'Quicksand_700Bold',
-  bodyRegular: 'Quicksand_400Regular',
+  display: 'PlusJakartaSans_800ExtraBold',
+  heading: 'PlusJakartaSans_700Bold',
+  body: 'PlusJakartaSans_500Medium',
+  bodyBold: 'PlusJakartaSans_700Bold',
+  bodyRegular: 'PlusJakartaSans_400Regular',
 };
 
 // Fallback stack used before fonts finish loading

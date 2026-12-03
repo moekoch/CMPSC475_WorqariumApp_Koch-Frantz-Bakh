@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { useSettings } from '../../context/settings';
 import { Animated, Dimensions, Easing, StyleSheet, View } from 'react-native';
 import { COLORS } from '../../constants/theme';
 
@@ -60,6 +61,7 @@ function Bubble({ size, left, duration, delay }) {
 
 /** Ambient rising bubbles. Keep `count` low (6-12) — this is atmosphere, not confetti. */
 export default function Bubbles({ count = 8, region = SCREEN_W }) {
+  const { reduceMotion } = useSettings();
   const bubbles = useMemo(
     () =>
       Array.from({ length: count }).map((_, i) => ({
@@ -71,6 +73,8 @@ export default function Bubbles({ count = 8, region = SCREEN_W }) {
       })),
     [count, region]
   );
+
+  if (reduceMotion) return null; // still water
 
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>

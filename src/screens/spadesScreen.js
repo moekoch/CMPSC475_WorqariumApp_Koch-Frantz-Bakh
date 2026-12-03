@@ -1,16 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Text from '../components/AppText';
 import GameTable from '../components/GameTable';
 import PlayerHand from '../components/PlayerHand';
 import { AERO, Glass, GlossButton, InfoModal, Orb, TopPill } from '../components/SpadesUI';
@@ -406,15 +397,9 @@ export default function SpadesScreen({ navigation }) {
 /* ------------------------------------------------------------------ */
 
 const textGlow = {
-  textShadowColor: AERO.shadow,
-  textShadowOffset: { width: 0, height: 1 },
-  textShadowRadius: 3,
 };
 
 const titleGlow = {
-  textShadowColor: 'rgba(0,36,70,0.7)',
-  textShadowOffset: { width: 0, height: 2 },
-  textShadowRadius: 8,
 };
 
 const styles = StyleSheet.create({
@@ -472,7 +457,7 @@ const styles = StyleSheet.create({
   topBar: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   topPill: {
     alignItems: 'center',
-    backgroundColor: 'rgba(6,66,112,0.5)',
+    backgroundColor: 'rgba(255,255,255,0.62)',
     borderColor: AERO.rim,
     borderRadius: 999,
     borderWidth: 1,
@@ -481,8 +466,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     width: 96,
   },
-  topPillText: { color: '#FFFFFF', fontFamily: FONTS.bodyBold, fontSize: 14, ...textGlow },
-  title: { color: '#FFFFFF', fontFamily: FONTS.heading, fontSize: 30, ...titleGlow },
+  topPillText: { color: '#12403f', fontFamily: FONTS.bodyBold, fontSize: 14, ...textGlow },
+  title: { color: '#12403f', fontFamily: FONTS.heading, fontSize: 30, ...titleGlow },
 
   /* score strip */
   scoreCard: {
@@ -500,23 +485,23 @@ const styles = StyleSheet.create({
     width: 1,
   },
   scoreLabel: {
-    color: AERO.textMuted,
+    color: '#12403f',
     fontFamily: FONTS.bodyBold,
     fontSize: 12,
     letterSpacing: 0.4,
     ...textGlow,
   },
-  score: { color: '#FFFFFF', fontFamily: FONTS.heading, fontSize: 34, lineHeight: 38, ...textGlow },
-  handLabel: { color: '#FFFFFF', fontFamily: FONTS.bodyBold, fontSize: 13, ...textGlow },
+  score: { color: '#12403f', fontFamily: FONTS.heading, fontSize: 34, lineHeight: 38, ...textGlow },
+  handLabel: { color: '#12403f', fontFamily: FONTS.bodyBold, fontSize: 13, ...textGlow },
   chip: {
     backgroundColor: 'rgba(255,255,255,0.18)',
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 2,
   },
-  chipText: { color: '#FFFFFF', fontFamily: FONTS.bodyBold, fontSize: 11 },
+  chipText: { color: '#12403f', fontFamily: FONTS.bodyBold, fontSize: 11 },
   overtime: {
-    color: AERO.gold,
+    color: '#8a5a00',
     fontFamily: FONTS.bodyBold,
     fontSize: 11,
     letterSpacing: 1,
@@ -536,8 +521,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 6,
   },
-  statusTitle: { color: '#FFFFFF', fontFamily: FONTS.heading, fontSize: 17, ...textGlow },
-  statusHint: { color: AERO.textMuted, fontFamily: FONTS.body, fontSize: 12, ...textGlow },
+  statusTitle: { color: '#12403f', fontFamily: FONTS.heading, fontSize: 17, ...textGlow },
+  statusHint: { color: '#12403f', fontFamily: FONTS.body, fontSize: 12, ...textGlow },
   northWrap: { alignSelf: 'center', marginTop: 8 },
   southWrap: { alignSelf: 'center', marginTop: 2 },
   middleRow: { alignItems: 'stretch', flex: 1, flexDirection: 'row', marginVertical: 8 },
@@ -587,13 +572,13 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.5,
     shadowRadius: 6,
   },
-  previewCancel: { color: AERO.textMuted, fontFamily: FONTS.bodyBold, fontSize: 13, ...textGlow },
-  centerText: { color: '#FFFFFF', fontFamily: FONTS.bodyBold, fontSize: 14, textAlign: 'center', ...textGlow },
+  previewCancel: { color: '#12403f', fontFamily: FONTS.bodyBold, fontSize: 13, ...textGlow },
+  centerText: { color: '#12403f', fontFamily: FONTS.bodyBold, fontSize: 14, textAlign: 'center', ...textGlow },
 
   /* bidding */
   bidPanel: { alignItems: 'center', gap: 12 },
   bidLabel: {
-    color: AERO.textMuted,
+    color: '#12403f',
     fontFamily: FONTS.bodyBold,
     fontSize: 12,
     letterSpacing: 1.2,
@@ -601,7 +586,7 @@ const styles = StyleSheet.create({
   },
   stepper: {
     alignItems: 'center',
-    backgroundColor: 'rgba(3,48,88,0.32)',
+    backgroundColor: 'rgba(255,255,255,0.62)',
     borderColor: AERO.rimSoft,
     borderRadius: 999,
     borderWidth: 1,
@@ -612,7 +597,7 @@ const styles = StyleSheet.create({
   bidAdjust: { borderRadius: 20, height: 40, minHeight: 40, paddingHorizontal: 0, width: 40 },
   bidAdjustText: { fontSize: 24, lineHeight: 28 },
   bidNumber: {
-    color: '#FFFFFF',
+    color: '#12403f',
     fontFamily: FONTS.heading,
     fontSize: 30,
     minWidth: 52,
@@ -624,7 +609,7 @@ const styles = StyleSheet.create({
   /* badges */
   badge: {
     alignItems: 'center',
-    backgroundColor: 'rgba(3,48,88,0.34)',
+    backgroundColor: 'rgba(255,255,255,0.62)',
     borderColor: 'rgba(255,255,255,0.2)',
     borderRadius: 18,
     borderWidth: 1,
@@ -646,8 +631,8 @@ const styles = StyleSheet.create({
   fish: { position: 'relative' },
   badgeTextH: { alignItems: 'flex-start' },
   badgeTextV: { alignItems: 'center', alignSelf: 'stretch' },
-  playerName: { color: '#FFFFFF', fontFamily: FONTS.bodyBold, fontSize: 12, ...textGlow },
-  playerStats: { color: AERO.textMuted, fontFamily: FONTS.body, fontSize: 11, ...textGlow },
+  playerName: { color: '#12403f', fontFamily: FONTS.bodyBold, fontSize: 12, ...textGlow },
+  playerStats: { color: '#12403f', fontFamily: FONTS.body, fontSize: 11, ...textGlow },
   dealerChip: {
     backgroundColor: AERO.gold,
     borderRadius: 999,
@@ -671,9 +656,9 @@ const styles = StyleSheet.create({
   },
   resultCard: { alignItems: 'center', gap: 4, maxWidth: 360, paddingHorizontal: 20, paddingVertical: 18, width: '100%' },
   handOutcome: { fontFamily: FONTS.heading, fontSize: 24, marginBottom: 4, textAlign: 'center', ...textGlow },
-  handWon: { color: AERO.gold },
-  handMissed: { color: '#FFFFFF' },
-  resultText: { color: '#FFFFFF', fontFamily: FONTS.body, fontSize: 14, textAlign: 'center', ...textGlow },
+  handWon: { color: '#8a5a00' },
+  handMissed: { color: '#12403f' },
+  resultText: { color: '#12403f', fontFamily: FONTS.body, fontSize: 14, textAlign: 'center', ...textGlow },
   resultButton: { marginTop: 12 },
 
   /* hand */
@@ -708,7 +693,7 @@ const styles = StyleSheet.create({
   },
   unplayableCard: { opacity: 0.5 },
   handImage: { height: '100%', width: '100%' },
-  emptyHand: { color: '#FFFFFF', fontFamily: FONTS.body, fontSize: 14, textAlign: 'center', ...textGlow },
+  emptyHand: { color: '#12403f', fontFamily: FONTS.body, fontSize: 14, textAlign: 'center', ...textGlow },
 
   /* difficulty picker */
   diffOption: {
