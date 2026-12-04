@@ -336,6 +336,11 @@ export default function SpadesScreen({ navigation, multiplayer = false }) {
 
   if (multiplayer && multiplayerStage === 'lobby') {
     const startMatch = () => {
+      if (selectedPlayerIds.length === 0) {
+        setConnectionError('Select at least one other player before starting Spades.');
+        return;
+      }
+
       setConnectionError('');
       socketRef.current?.emit(
         'spades:match:start',
@@ -367,25 +372,29 @@ export default function SpadesScreen({ navigation, multiplayer = false }) {
           <Glass tint={AERO.panel} radius={24} style={styles.lobbyCard} styles={styles}>
             <Text accessibilityRole="header" style={styles.lobbyTitle}>Choose your table</Text>
             <Text style={styles.lobbyDescription}>
-              Select up to three players. Any open seats will be filled by bots.
+              Select up to two players. Bots will fill the remaining seats.
             </Text>
 
             <Text style={styles.lobbySectionTitle}>Bot difficulty</Text>
             <View style={styles.difficultyRow}>
-              {DIFFICULTIES.map((level) => (
-                <Pressable
-                  key={level.key}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: difficulty === level.key }}
-                  onPress={() => setDifficulty(level.key)}
-                  style={[
-                    styles.difficultyChoice,
-                    difficulty === level.key && styles.difficultyChoiceSelected,
-                  ]}
-                >
-                  <Text style={styles.difficultyChoiceText}>{level.label}</Text>
-                </Pressable>
-              ))}
+              {DIFFICULTIES.map((level) => {
+                const appearance = DIFFICULTY_APPEARANCE[level.key];
+                return (
+                  <Pressable
+                    key={level.key}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: difficulty === level.key }}
+                    onPress={() => setDifficulty(level.key)}
+                    style={[
+                      styles.difficultyChoice,
+                      { backgroundColor: appearance.wash, borderColor: appearance.rim },
+                      difficulty === level.key && styles.difficultyChoiceSelected,
+                    ]}
+                  >
+                    <Text style={styles.difficultyChoiceText}>{level.label}</Text>
+                  </Pressable>
+                );
+              })}
             </View>
 
             <View style={styles.lobbyPlayersHeader}>
@@ -395,7 +404,7 @@ export default function SpadesScreen({ navigation, multiplayer = false }) {
             <ScrollView style={styles.lobbyPlayers} contentContainerStyle={styles.lobbyPlayersContent}>
               {availablePlayers.map((player) => {
                 const selected = selectedPlayerIds.includes(player.id);
-                const atCapacity = selectedPlayerIds.length >= 3 && !selected;
+                const atCapacity = selectedPlayerIds.length >= 2 && !selected;
                 return (
                   <Pressable
                     key={player.id}
@@ -406,7 +415,7 @@ export default function SpadesScreen({ navigation, multiplayer = false }) {
                       setSelectedPlayerIds((current) =>
                         selected
                           ? current.filter((id) => id !== player.id)
-                          : current.length < 3
+                          : current.length < 2
                             ? [...current, player.id]
                             : current,
                       );
@@ -429,19 +438,26 @@ export default function SpadesScreen({ navigation, multiplayer = false }) {
               })}
               {availablePlayers.length === 0 && (
                 <Text style={styles.lobbyEmpty}>
-                  No other players are waiting yet. You can start a game with bots now.
+                  No other players are waiting yet. You need to select at least one player to start.
                 </Text>
               )}
             </ScrollView>
 
-            <Text style={styles.lobbyBotCount}>
-              {3 - selectedPlayerIds.length} bot{selectedPlayerIds.length === 2 ? '' : 's'} will fill the remaining seat{selectedPlayerIds.length === 2 ? '' : 's'}.
-            </Text>
+            {selectedPlayerIds.length > 0 && (
+              <Text style={styles.lobbyBotCount}>
+                {3 - selectedPlayerIds.length} bot{selectedPlayerIds.length === 2 ? '' : 's'} will fill the remaining seat{selectedPlayerIds.length === 2 ? '' : 's'}.
+              </Text>
+            )}
             {connectionError ? <Text style={styles.lobbyError}>{connectionError}</Text> : null}
             <GlossButton
               label={`Start game · ${1 + selectedPlayerIds.length}/4`}
               onPress={startMatch}
-              accessibilityLabel={`Start Spades with ${1 + selectedPlayerIds.length} human players`}
+              disabled={selectedPlayerIds.length === 0}
+              accessibilityLabel={
+                selectedPlayerIds.length === 0
+                  ? 'Select at least one other player before starting Spades'
+                  : `Start Spades with ${1 + selectedPlayerIds.length} human players`
+              }
               styles={styles}
             />
           </Glass>
@@ -688,7 +704,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 42,
   },
-  difficultyChoiceSelected: { backgroundColor: '#B8F4DE', borderColor: '#FFFFFF' },
+  difficultyChoiceSelected: { borderWidth: 2 },
   difficultyChoiceText: { color: AERO.ink, fontFamily: FONTS.bodyBold, fontSize: 14 },
   lobbyPlayersHeader: {
     alignItems: 'center',
