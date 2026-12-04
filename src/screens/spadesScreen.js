@@ -240,7 +240,7 @@ export default function SpadesScreen({ navigation }) {
           <TopPill
             label="‹  Games"
             accessibilityLabel="Back to Games"
-            onPress={() => navigation?.goBack()}
+            onPress={() => navigation.navigate('games')}
             styles={styles}
           />
           <Text accessibilityRole="header" style={styles.title}>Spades</Text>
