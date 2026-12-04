@@ -8,7 +8,7 @@ import { WQ, WQ_FONT, WQ_SHADOW } from '../constants/wq';
 
 const GAMES = [
   { title: 'Go Fish', subtitle: 'Make a match, build a book.', detail: 'A quick, cheerful game of memory and timing.', image: GoFishImage, route: 'goFish', friend: 'goFishFriend', tag: 'QUICK PLAY' },
-  { title: 'Blackjack', subtitle: 'Get close to 21.', detail: 'Read the table and know when to hold.', image: BlackjackImage, route: 'blackjack', tag: 'QUICK PLAY' },
+  { title: 'Blackjack', subtitle: 'Get close to 21.', detail: 'Read the table and know when to hold.', image: BlackjackImage, route: 'blackjack', friend: 'blackjackFriend', tag: 'QUICK PLAY' },
   { title: 'Spades', subtitle: 'Bid smart. Win the trick.', detail: 'A four-player classic, with your team against theirs.', image: SpadesImage, route: 'spades', friend: 'spadesFriend', tag: 'TEAM PLAY' },
 ];
 

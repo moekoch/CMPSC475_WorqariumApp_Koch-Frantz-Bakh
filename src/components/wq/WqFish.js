@@ -41,12 +41,19 @@ export default function WqFish({ player, areaWidth, areaHeight, isSelf = false, 
   const [position] = useState(() => new Animated.ValueXY({ x: 0, y: 0 }));
   const placed = useRef(false);
 
-  // which way the fish faces (artwork faces right). Updated while rendering, like the web app.
+  // which way the fish faces (artwork faces right).
   const [track, setTrack] = useState({ x: player.x, facing: 1 });
-  if (player.x !== track.x) {
-    const change = player.x - track.x;
-    setTrack({ x: player.x, facing: Math.abs(change) > 0.002 ? (change > 0 ? 1 : -1) : track.facing });
-  }
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTrack((current) => {
+      if (player.x === current.x) return current;
+      const change = player.x - current.x;
+      return {
+        x: player.x,
+        facing: Math.abs(change) > 0.002 ? (change > 0 ? 1 : -1) : current.facing,
+      };
+    });
+  }, [player.x]);
 
   const scale = 0.8 + player.y * 0.4;
   const width = FISH_WIDTH * scale;

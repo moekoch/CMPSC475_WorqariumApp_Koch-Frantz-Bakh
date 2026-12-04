@@ -21,6 +21,7 @@ const ROUTES: Record<string, string> = {
   activeSession: '/active-session',
   games: '/games',
   blackjack: '/blackjack',
+  blackjackFriend: '/blackjack-friend',
   goFish: '/go-fish',
   goFishFriend: '/go-fish-friend',
   spades: '/spades',

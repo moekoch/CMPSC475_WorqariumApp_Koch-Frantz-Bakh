@@ -72,6 +72,10 @@ Selecting a player starts a game for both users. The Challenge screen reports an
 explicit error if the connected backend does not acknowledge the matchmaking
 protocol.
 
+The Blackjack Challenge screen uses the same authenticated matchmaking flow.
+Each player has a separate hand against the same server-authoritative dealer;
+turns and the dealer's hidden card are synchronized between clients.
+
 ### 3. Install Dependencies and Start the Mobile App
 
 In a separate terminal, navigate to the web application directory and run:
