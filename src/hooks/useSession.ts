@@ -166,6 +166,8 @@ export function useSession(sessionId: string) {
 
     // move user fish
     const move = useCallback((x: number, y: number) => {
+        // ignore a tap that has no usable spot (the web build can give undefined positions)
+        if (!Number.isFinite(x) || !Number.isFinite(y)) return;
         const nextX = Math.min(1, Math.max(0, x));
         const nextY = Math.min(1, Math.max(0, y));
  

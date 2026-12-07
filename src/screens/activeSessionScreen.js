@@ -67,8 +67,8 @@ export default function ActiveSessionScreen({ navigation }) {
     if (!self || !area.width) return;
     clearTimeout(arrivalTimer.current); // changed their mind about a door
     move(
-      clamp(event.nativeEvent.locationX / area.width, SWIM_BOUNDS.minX, SWIM_BOUNDS.maxX),
-      clamp(event.nativeEvent.locationY / area.height, SWIM_BOUNDS.minY, SWIM_BOUNDS.maxY),
+      clamp((event.nativeEvent.locationX ?? event.nativeEvent.offsetX) / area.width, SWIM_BOUNDS.minX, SWIM_BOUNDS.maxX),
+      clamp((event.nativeEvent.locationY ?? event.nativeEvent.offsetY) / area.height, SWIM_BOUNDS.minY, SWIM_BOUNDS.maxY),
     );
   };
 
