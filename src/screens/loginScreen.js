@@ -1,10 +1,10 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, KeyboardAvoidingView, Platform, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { AppState, ImageBackground, KeyboardAvoidingView, Platform, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 import Text from '../components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import WqScene from '../components/wq/WqScene';
 import { WQ, WQ_FONT } from '../constants/wq';
 
 /**
@@ -135,26 +135,40 @@ const LoginScreen = ({
 	};
 
 	return (
-		<WqScene style={styles.root}>
+		<ImageBackground
+			source={require('../../assets/images/backgrounds/mapPortrait.jpg')}
+			resizeMode="cover"
+			style={styles.root}
+		>
+			{/* light wash so the card stays readable over the artwork (same as web) */}
+			<LinearGradient
+				colors={['rgba(232,248,245,0.35)', 'rgba(18,64,63,0.25)']}
+				style={StyleSheet.absoluteFill}
+				pointerEvents="none"
+			/>
 			<SafeAreaView style={styles.safeArea}>
 				<KeyboardAvoidingView
 					style={styles.container}
 					behavior={Platform.OS === 'ios' ? 'padding' : undefined}
 				>
 					<View style={styles.card}>
-						<View style={styles.brandMark}>
-							<MaterialCommunityIcons name="waves" size={27} color={WQ.white} />
+						<View style={styles.brand}>
+							<LinearGradient
+								colors={['#6fe0d0', '#2a7fb0']}
+								start={{ x: 0, y: 0 }}
+								end={{ x: 1, y: 1 }}
+								style={styles.logo}
+							/>
+							<Text style={styles.brandText}>Worqarium</Text>
 						</View>
-						<Text accessibilityRole="header" style={styles.title}>Welcome back</Text>
-						<Text style={styles.subtitle}>Dive back into your reef and meet your friends.</Text>
+						<Text accessibilityRole="header" style={styles.title}>Welcome back.</Text>
+						<Text style={styles.subtitle}>Your space, your pace. Dive back in.</Text>
 
 						<Text style={styles.label}>Username</Text>
 						<TextInput
 							style={styles.input}
 							value={username}
 							onChangeText={setUsername}
-							placeholder="Enter your username"
-							placeholderTextColor={WQ.text}
 							keyboardType="default"
 							autoCapitalize="none"
 							autoCorrect={false}
@@ -168,8 +182,6 @@ const LoginScreen = ({
 							style={styles.input}
 							value={password}
 							onChangeText={setPassword}
-							placeholder="Enter your password"
-							placeholderTextColor={WQ.text}
 							secureTextEntry
 							textContentType="password"
 							accessibilityLabel="Password"
@@ -186,19 +198,8 @@ const LoginScreen = ({
 							disabled={busy}
 							accessibilityRole="button"
 						>
-							{busy ? <ActivityIndicator color={WQ.white} /> : <Text style={styles.primaryButtonText}>Sign in</Text>}
+							<Text style={styles.primaryButtonText}>{busy ? 'Diving in…' : 'Log in'}</Text>
 						</TouchableOpacity>
-
-						{__DEV__ && (
-							<TouchableOpacity
-								style={[styles.devBypassButton, busy && styles.disabledButton]}
-								onPress={returnToSession}
-								disabled={busy}
-								accessibilityRole="button"
-							>
-								<Text style={styles.devBypassText}>Dev: Bypass login</Text>
-							</TouchableOpacity>
-						)}
 
 						<View style={styles.registerPrompt}>
 							<Text style={styles.registerPromptText}>Don't have an account? </Text>
@@ -228,7 +229,7 @@ const LoginScreen = ({
 					</View>
 				</KeyboardAvoidingView>
 			</SafeAreaView>
-		</WqScene>
+		</ImageBackground>
 	);
 };
 
@@ -242,46 +243,51 @@ const styles = StyleSheet.create({
 		alignSelf: 'center',
 		padding: 28,
 		borderRadius: 28,
-		backgroundColor: WQ.white,
-		borderWidth: 1,
-		borderColor: 'rgba(255,255,255,0.65)',
-		shadowColor: '#002446',
-		shadowOffset: { width: 0, height: 8 },
-		shadowOpacity: 0.24,
-		shadowRadius: 18,
+		backgroundColor: 'rgba(255,255,255,0.92)',
+		shadowColor: '#0a3c50',
+		shadowOffset: { width: 0, height: 18 },
+		shadowOpacity: 0.3,
+		shadowRadius: 25,
 		elevation: 8,
 	},
-	brandMark: {
-		width: 48,
-		height: 48,
-		borderRadius: 14,
-		alignItems: 'center',
-		justifyContent: 'center',
-		backgroundColor: WQ.ink,
-		borderColor: WQ.line,
-		borderWidth: 1,
-		marginBottom: 18,
+	brand: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 20 },
+	logo: {
+		width: 36,
+		height: 36,
+		borderRadius: 18,
+		borderWidth: 2,
+		borderColor: 'rgba(255,255,255,0.7)',
 	},
-	brandMarkText: { color: WQ.white, fontFamily: WQ_FONT.extra, fontSize: 25 },
-	title: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 30, fontWeight: 'bold'},
-	subtitle: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 15, marginTop: 8, marginBottom: 28 },
+	brandText: { color: WQ.ink, fontFamily: WQ_FONT.extra, fontSize: 22 },
+	title: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 30 },
+	subtitle: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 14, marginTop: 4, marginBottom: 20 },
 	label: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 14, marginBottom: 8 },
 	input: {
 		height: 50,
-		borderWidth: 1,
-		borderColor: WQ.line,
-		borderRadius: 14,
+		borderWidth: 1.5,
+		borderColor: 'rgba(18,64,63,0.25)',
+		borderRadius: 12,
 		backgroundColor: WQ.mint,
 		color: WQ.ink,
 		paddingHorizontal: 14,
 		fontFamily: WQ_FONT.regular,
 		fontSize: 15,
-		marginBottom: 18,
+		marginBottom: 14,
 	},
-	error: { color: WQ.error, fontFamily: WQ_FONT.regular, fontSize: 13, marginBottom: 14 },
+	error: {
+		backgroundColor: '#fdecea',
+		borderRadius: 12,
+		color: '#b3261e',
+		fontFamily: WQ_FONT.bold,
+		fontSize: 14,
+		marginBottom: 14,
+		overflow: 'hidden',
+		paddingHorizontal: 14,
+		paddingVertical: 10,
+	},
 	primaryButton: {
 		height: 50,
-		borderRadius: 999,
+		borderRadius: 14,
 		alignItems: 'center',
 		justifyContent: 'center',
 		backgroundColor: WQ.ink,
@@ -289,16 +295,6 @@ const styles = StyleSheet.create({
 	},
 	disabledButton: { opacity: 0.65 },
 	primaryButtonText: { color: WQ.white, fontFamily: WQ_FONT.bold, fontSize: 16 },
-	devBypassButton: {
-		alignItems: 'center',
-		borderColor: WQ.ink,
-		borderRadius: 10,
-		borderWidth: 1,
-		justifyContent: 'center',
-		marginTop: 12,
-		minHeight: 44,
-	},
-	devBypassText: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 14 },
 	registerPrompt: {
 		flexDirection: 'row',
 		justifyContent: 'center',
