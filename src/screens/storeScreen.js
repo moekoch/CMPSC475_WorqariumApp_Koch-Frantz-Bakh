@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Text from '../components/AppText';
 import BubbleLoader from '../components/aquarium/BubbleLoader';
 import FishSprite from '../components/aquarium/FishSprite';
@@ -9,6 +9,9 @@ import { FISH_KEYS } from '../constants/fishAssets';
 import { ITEM_KEYS } from '../constants/itemAssets';
 import { WQ, WQ_FONT, WQ_SHADOW } from '../constants/wq';
 import { api } from '../lib/api';
+
+// shopkeeper Russ
+const SHOPKEEPER_IMAGE = require('../../assets/images/shopkeeper/shopkeeper.png');
 
 // fish shown if server sends key app doesn't have image for
 const DEFAULT_FISH_KEY = 'blueTang';
@@ -239,6 +242,27 @@ export default function StoreScreen({ navigation }) {
           </View>
         </View>
 
+        {/* shopkeeper on the left, preview on the right */}
+        <View style={styles.shopRow}>
+        <View style={styles.shopkeeper}>
+          <Image
+            source={SHOPKEEPER_IMAGE}
+            accessibilityLabel="Russ, the shopkeeper"
+            style={styles.shopkeeperImage}
+            resizeMode="cover"
+          />
+          <View style={styles.shopSign}>
+            <Text style={styles.shopSignTitle}>Russ&rsquo;s Reef Shop</Text>
+            <Text style={styles.shopSignText}>A few treasures. A lot of heart.</Text>
+          </View>
+        </View>
+
+        <View style={styles.shopRight}>
+        <View style={styles.shopQuoteBox}>
+          <Text style={styles.shopEyebrow}>RUSS · YOUR SHOPKEEPER</Text>
+          <Text style={styles.shopQuote}>&ldquo;Keep it simple, stupid.&rdquo;</Text>
+        </View>
+
         {/* preview of the picked fish or item */}
         <View style={styles.preview}>
           <View style={styles.previewImage}>
@@ -258,6 +282,8 @@ export default function StoreScreen({ navigation }) {
             disabled={action.disabled}
             busy={busy && !popupOpen}
           />
+        </View>
+        </View>
         </View>
 
         {!loaded && !loadError && <BubbleLoader label="Loading the store..." />}
@@ -388,6 +414,34 @@ const styles = StyleSheet.create({
   },
   pointsText: { color: WQ.heading, fontFamily: WQ_FONT.bold, fontSize: 14 },
 
+  // shopkeeper picture
+  shopRow: { alignItems: 'stretch', flexDirection: 'row', gap: 12 },
+  shopkeeper: {
+    borderRadius: WQ.radius,
+    flex: 1,
+    justifyContent: 'flex-end',
+    minHeight: 300,
+    overflow: 'hidden',
+  },
+  shopkeeperImage: { height: '100%', position: 'absolute', width: '100%' },
+  shopSign: {
+    backgroundColor: '#fff',
+    borderRadius: WQ.radiusSm,
+    margin: 8,
+    padding: 8,
+  },
+  shopSignTitle: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 14 },
+  shopSignText: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 11 },
+  shopRight: { flex: 1, gap: 8 },
+  shopQuoteBox: {
+    backgroundColor: '#fff',
+    borderRadius: WQ.radiusSm,
+    gap: 4,
+    padding: 8,
+  },
+  shopEyebrow: { color: WQ.text, fontFamily: WQ_FONT.bold, fontSize: 10, letterSpacing: 0.8 },
+  shopQuote: { color: WQ.heading, fontFamily: WQ_FONT.bold, fontSize: 16 },
+
   // preview card
   preview: {
     alignItems: 'center',
@@ -398,7 +452,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     gap: 10,
     padding: 14,
-    width: 220,
+    width: '100%',
     ...WQ_SHADOW,
   },
   previewImage: {
