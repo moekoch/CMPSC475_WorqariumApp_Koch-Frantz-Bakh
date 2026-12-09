@@ -107,8 +107,8 @@ export default function LibraryScreen({ navigation }) {
   const handleRoomPress = (event) => {
     if (!self || !area.width) return;
     move(
-      clamp(event.nativeEvent.locationX / area.width, 0.04, 0.96),
-      clamp(event.nativeEvent.locationY / area.height, minY, 0.95),
+      clamp((event.nativeEvent.locationX ?? event.nativeEvent.offsetX) / area.width, 0.04, 0.96),
+      clamp((event.nativeEvent.locationY ?? event.nativeEvent.offsetY) / area.height, minY, 0.95),
     );
   };
 

@@ -82,7 +82,7 @@ export default function WqFish({ player, areaWidth, areaHeight, isSelf = false, 
       pointerEvents="none"
       style={[
         styles.fish,
-        { zIndex: chatText ? 150 : Math.round(player.y * 100), transform: position.getTranslateTransform() },
+        { zIndex: chatText ? 150 : Math.round(player.y * 100) || 0, transform: position.getTranslateTransform() },
       ]}
     >
       <FishImage avatarKey={player.avatarKey} tint={tint} width={width} flip={track.facing === -1} />
