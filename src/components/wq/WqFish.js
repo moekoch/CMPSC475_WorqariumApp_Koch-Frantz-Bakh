@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Image, Platform, StyleSheet, View } from 'react-native';
 import { useSettings } from '../../context/settings';
 import Text from '../../components/AppText';
 import { FISH_SPECIES } from '../../constants/fishAssets';
@@ -11,21 +11,29 @@ const SWIM_MS = 900;
 // fish image to draw for an avatarKey from the server (falls back to the first fish)
 const speciesFor = (avatarKey) => FISH_SPECIES[avatarKey] ?? FISH_SPECIES.blueTang;
 
-// Draw a fish with an optional color tint. The tint is the same fish drawn again in the
-// picked color on top at partial opacity, so the artwork's shading still shows through.
+// Multiply blending (what the web app uses for the tint) needs Android 10 or newer.
+const CAN_MULTIPLY = Platform.OS !== 'android' || Platform.Version >= 29;
+
+// Draw a fish with an optional color tint. The tint is the fish's own shape filled with the picked
+// color and multiplied onto the artwork, so stripes, eyes and shading stay visible (same as the web
+// app). Where multiply isn't available, a light see-through wash of the color is used instead.
 export function FishImage({ avatarKey, tint, width = FISH_WIDTH, flip = false }) {
   const species = speciesFor(avatarKey);
   const height = width / species.aspect;
-  const showTint = tint && tint !== '#ffffff';
+  const showTint = !!tint && tint.toLowerCase() !== '#ffffff';
 
   return (
-    <View style={{ width, height, transform: [{ scaleX: flip ? -1 : 1 }] }}>
-      <Image source={species.source} resizeMode="contain" style={{ width, height }} />
+    <View style={{ width, height, isolation: 'isolate', transform: [{ scaleX: flip ? -1 : 1 }] }}>
+      <Image source={species.source} resizeMode="contain" style={{ width, height }} accessible={false} />
       {showTint && (
         <Image
           source={species.source}
           resizeMode="contain"
-          style={{ position: 'absolute', top: 0, left: 0, width, height, tintColor: tint, opacity: 0.5 }}
+          accessible={false}
+          style={[
+            { position: 'absolute', top: 0, left: 0, width, height, tintColor: tint },
+            CAN_MULTIPLY ? { mixBlendMode: 'multiply', opacity: 0.9 } : { opacity: 0.4 },
+          ]}
         />
       )}
     </View>
@@ -102,25 +110,30 @@ export default function WqFish({ player, areaWidth, areaHeight, isSelf = false, 
 
 const styles = StyleSheet.create({
   fish: { alignItems: 'center', left: 0, position: 'absolute', top: 0 },
+  // name tag: solid enough to read on any room picture
   name: {
-    backgroundColor: 'rgba(255,255,255,0.85)',
+    backgroundColor: 'rgba(255,255,255,0.94)',
+    borderColor: WQ.line,
     borderRadius: 999,
+    borderWidth: 1,
     marginTop: 2,
-    maxWidth: 96,
+    maxWidth: 104,
     paddingHorizontal: 8,
     paddingVertical: 1,
   },
-  nameSelf: { backgroundColor: WQ.lime },
-  nameText: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 10 },
+  nameSelf: { backgroundColor: WQ.lime, borderColor: WQ.lineStrong },
+  nameText: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 11 },
   nameTextSelf: { color: WQ.ink },
   chat: {
     backgroundColor: WQ.white,
+    borderColor: WQ.line,
     borderRadius: 12,
+    borderWidth: 1,
     maxWidth: 140,
     paddingHorizontal: 8,
     paddingVertical: 4,
     position: 'absolute',
     top: -26,
   },
-  chatText: { color: WQ.ink, fontFamily: WQ_FONT.medium, fontSize: 11 },
+  chatText: { color: WQ.ink, fontFamily: WQ_FONT.medium, fontSize: 12 },
 });

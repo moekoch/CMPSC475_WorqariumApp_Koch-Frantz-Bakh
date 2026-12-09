@@ -46,3 +46,6 @@ example
 # generated native folders
 /ios
 /android
+
+# generated art (see scripts/art)
+scripts/art/out/

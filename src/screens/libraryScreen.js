@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { ImageBackground, Pressable, StyleSheet, View } from 'react-native';
 import Text from '../components/AppText';
 import BubbleLoader from '../components/aquarium/BubbleLoader';
@@ -113,6 +114,7 @@ export default function LibraryScreen({ navigation }) {
   };
 
   const everyone = self ? [self, ...Object.values(players)] : Object.values(players);
+  const phase = buildPhases(timer.focusMinutes)[timer.phase];
 
   return (
     <WqScreen crumb="Kelp Library" active="Library" navigation={navigation} username={self?.username}>
@@ -144,26 +146,39 @@ export default function LibraryScreen({ navigation }) {
             />
           ))}
 
-          {/* focus timer on top of the room */}
+          {/* focus timer: one compact bar along the top, so the bookcases and reading floor stay in view */}
           <View style={styles.focus} onLayout={(e) => setPanelHeight(e.nativeEvent.layout.height)}>
-            <Text accessibilityRole="header" style={styles.eyebrow}>SETTLE IN TOGETHER</Text>
-            <Text style={styles.focusText}>The Kelp Library · {everyone.length} fish · Chat stays quiet</Text>
-
-            <View style={styles.clock} accessibilityLiveRegion="polite">
-              <Text style={styles.clockLabel}>{buildPhases(timer.focusMinutes)[timer.phase].label.toUpperCase()} TOGETHER</Text>
-              <Text style={styles.clockTime}>{formatClock(timer.remaining)}</Text>
-              <Text style={styles.clockCycle}>{timer.focusMinutes} min focus / {DRIFT_MINUTES} min drift</Text>
-            </View>
-
-            <View style={styles.buttons}>
-              <Pressable style={[styles.button, styles.buttonPrimary, styles.buttonGrow]} onPress={() => dispatch({ type: 'toggle' })} accessibilityRole="button">
-                <Text style={styles.buttonPrimaryText}>{timer.running ? 'Pause' : 'Join focus session'}</Text>
+            <View style={styles.focusRow}>
+              <View
+                style={styles.clock}
+                accessible
+                accessibilityRole="timer"
+                accessibilityLabel={`${phase.label} together, ${Math.ceil(timer.remaining / 60)} minutes left`}
+              >
+                <Text style={styles.clockLabel}>{phase.label.toUpperCase()} TOGETHER</Text>
+                <Text style={styles.clockTime}>{formatClock(timer.remaining)}</Text>
+              </View>
+              <Pressable
+                style={({ pressed }) => [styles.button, styles.buttonPrimary, styles.buttonGrow, pressed && styles.pressed]}
+                onPress={() => dispatch({ type: 'toggle' })}
+                accessibilityRole="button"
+                accessibilityLabel={timer.running ? 'Pause the focus timer' : 'Join focus session'}
+              >
+                <Ionicons name={timer.running ? 'pause' : 'play'} size={16} color={WQ.ink} />
+                <Text style={styles.buttonPrimaryText} numberOfLines={1}>{timer.running ? 'Pause' : 'Join focus'}</Text>
               </Pressable>
-              <Pressable style={styles.button} onPress={() => dispatch({ type: 'reset' })} accessibilityRole="button">
-                <Text style={styles.buttonText}>Reset</Text>
+              <Pressable
+                style={({ pressed }) => [styles.button, styles.buttonIcon, pressed && styles.pressed]}
+                onPress={() => dispatch({ type: 'reset' })}
+                accessibilityRole="button"
+                accessibilityLabel="Reset the focus timer"
+              >
+                <Ionicons name="refresh" size={18} color={WQ.white} />
               </Pressable>
             </View>
-            <Text style={styles.small}>OPT-IN PRESENCE. NO PRESSURE TO REPLY.</Text>
+            <Text style={styles.focusText}>
+              {everyone.length} fish here · {timer.focusMinutes} min focus, {DRIFT_MINUTES} min drift · Chat stays quiet
+            </Text>
           </View>
 
           {!self && !error && <View style={styles.status}><BubbleLoader label="Settling in…" /></View>}
@@ -181,23 +196,21 @@ const styles = StyleSheet.create({
   roomImage: { borderRadius: 22, height: '100%', width: '100%' },
   // leaves room for the dock under the room
   content: { flex: 1, paddingHorizontal: 10, paddingTop: 10 },
-  room: { borderRadius: 22, flex: 1, overflow: 'hidden' },
+  room: { borderColor: WQ.line, borderRadius: 22, borderWidth: 1, flex: 1, overflow: 'hidden' },
   status: { alignItems: 'center', bottom: 0, justifyContent: 'center', left: 0, position: 'absolute', right: 0, top: 0 },
   error: { alignSelf: 'center', backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: 12, bottom: 12, color: WQ.error, fontFamily: WQ_FONT.bold, fontSize: 13, overflow: 'hidden', paddingHorizontal: 12, paddingVertical: 6, position: 'absolute' },
 
-  // focus card
-  focus: { alignSelf: 'center', backgroundColor: 'rgba(18,64,63,0.94)', borderRadius: 20, gap: 6, left: 12, padding: 14, position: 'absolute', right: 12, top: 12 },
-  eyebrow: { color: WQ.lime, fontFamily: WQ_FONT.extra, fontSize: 11, letterSpacing: 1 },
-  focusText: { color: 'rgba(255,255,255,0.85)', fontFamily: WQ_FONT.regular, fontSize: 12 },
-  clock: { alignItems: 'center', paddingVertical: 2 },
-  clockLabel: { color: WQ.lime, fontFamily: WQ_FONT.extra, fontSize: 11, letterSpacing: 1 },
-  clockTime: { color: WQ.white, fontFamily: WQ_FONT.extra, fontSize: 40 },
-  clockCycle: { color: 'rgba(255,255,255,0.85)', fontFamily: WQ_FONT.regular, fontSize: 11 },
-  buttons: { flexDirection: 'row', gap: 8 },
-  button: { alignItems: 'center', borderColor: 'rgba(255,255,255,0.7)', borderRadius: WQ.radiusPill, borderWidth: 1.5, justifyContent: 'center', minHeight: 44, paddingHorizontal: 18 },
+  // focus bar
+  focus: { backgroundColor: WQ.surfaceInk, borderRadius: 20, gap: 6, left: 10, paddingHorizontal: 14, paddingVertical: 10, position: 'absolute', right: 10, top: 10 },
+  focusRow: { alignItems: 'center', flexDirection: 'row', gap: 8 },
+  focusText: { color: WQ.onInk, fontFamily: WQ_FONT.regular, fontSize: 12, lineHeight: 16 },
+  clock: { marginRight: 4 },
+  clockLabel: { color: WQ.lime, fontFamily: WQ_FONT.extra, fontSize: 10, letterSpacing: 1 },
+  clockTime: { color: WQ.white, fontFamily: WQ_FONT.extra, fontSize: 34, fontVariant: ['tabular-nums'], lineHeight: 38 },
+  button: { alignItems: 'center', borderColor: 'rgba(255,255,255,0.7)', borderRadius: WQ.radiusPill, borderWidth: 1.5, flexDirection: 'row', gap: 6, justifyContent: 'center', minHeight: 44, paddingHorizontal: 14 },
   buttonGrow: { flex: 1 },
+  buttonIcon: { paddingHorizontal: 0, width: 44 },
   buttonPrimary: { backgroundColor: WQ.lime, borderColor: WQ.lime },
   buttonPrimaryText: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 14 },
-  buttonText: { color: WQ.white, fontFamily: WQ_FONT.bold, fontSize: 14 },
-  small: { color: 'rgba(255,255,255,0.8)', fontFamily: WQ_FONT.medium, fontSize: 9, textAlign: 'center' },
+  pressed: { opacity: 0.85 },
 });

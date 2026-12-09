@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
 import Text from '../components/AppText';
+import RoomHeading from '../components/wq/RoomHeading';
 import WqScreen from '../components/wq/WqScreen';
-import { WQ, WQ_FONT, WQ_SHADOW } from '../constants/wq';
+import { WQ, WQ_FONT, WQ_UI } from '../constants/wq';
 import { useSettings } from '../context/settings';
 import { api, clearToken } from '../lib/api';
 import { disconnectSocket } from '../lib/socket';
@@ -68,7 +69,7 @@ function Popup({ visible, onClose, children }) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <KeyboardAvoidingView style={styles.backdrop} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={styles.popup}>{children}</View>
+        <View style={styles.popup} accessibilityViewIsModal>{children}</View>
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -97,7 +98,7 @@ function ToggleRow({ title, hint, value, onChange }) {
         <Switch
           value={value}
           onValueChange={onChange}
-          trackColor={{ false: '#c3d6d2', true: WQ.ink }}
+          trackColor={{ false: '#8fa6a3', true: WQ.ink }}
           thumbColor={WQ.white}
           accessibilityLabel={title}
         />
@@ -119,7 +120,7 @@ function Segments({ label, value, options, onChange }) {
             onPress={() => onChange(optionValue)}
             accessibilityRole="radio"
             accessibilityLabel={`${label}: ${optionLabel}`}
-            accessibilityState={{ selected }}
+            accessibilityState={{ checked: selected, selected }}
           >
             <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>{optionLabel}</Text>
           </Pressable>
@@ -220,7 +221,7 @@ export default function SettingsScreen({ navigation }) {
   return (
     <WqScreen crumb="Settings" active="Settings" navigation={navigation}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text accessibilityRole="header" style={styles.title}>Settings</Text>
+        <RoomHeading eyebrow="COMFORT & CONTROLS" title="Settings" subtitle="Make the aquarium fit the way you work." />
         {!!settingsError && <Text accessibilityRole="alert" style={styles.error}>{settingsError}</Text>}
 
         {/* comfort and accessibility */}
@@ -265,7 +266,7 @@ export default function SettingsScreen({ navigation }) {
 
       {/* change password popup */}
       <Popup visible={popup === 'password'} onClose={closePopup}>
-        <Text style={styles.popupTitle}>Change password</Text>
+        <Text accessibilityRole="header" style={styles.popupTitle}>Change password</Text>
         <PasswordField label="Current password" value={currentPassword} onChangeText={setCurrentPassword} textContentType="password" />
         <PasswordField label="New password" value={newPassword} onChangeText={setNewPassword} textContentType="newPassword" />
         <PasswordField label="Confirm new password" value={confirmPassword} onChangeText={setConfirmPassword} textContentType="newPassword" />
@@ -278,8 +279,8 @@ export default function SettingsScreen({ navigation }) {
 
       {/* log out popup */}
       <Popup visible={popup === 'logout'} onClose={closePopup}>
-        <Text style={styles.popupTitle}>Log out?</Text>
-        <Text style={styles.popupText}>You'll need to log in again to get back in.</Text>
+        <Text accessibilityRole="header" style={styles.popupTitle}>Log out?</Text>
+        <Text style={styles.popupText}>You’ll need to log in again to get back in.</Text>
         <View style={styles.popupActions}>
           <Button label="Cancel" variant="secondary" onPress={closePopup} grow />
           <Button label="Log out" onPress={leaveApp} grow />
@@ -288,8 +289,8 @@ export default function SettingsScreen({ navigation }) {
 
       {/* delete account popup */}
       <Popup visible={popup === 'delete'} onClose={closePopup}>
-        <Text style={styles.popupTitle}>Delete your account?</Text>
-        <Text style={styles.popupText}>This permanently deletes your account and can't be undone.</Text>
+        <Text accessibilityRole="header" style={styles.popupTitle}>Delete your account?</Text>
+        <Text style={styles.popupText}>This permanently deletes your account and can’t be undone.</Text>
         <PasswordField label="Enter your password to confirm" value={deletePassword} onChangeText={setDeletePassword} textContentType="password" />
         {!!deleteError && <Text accessibilityRole="alert" style={styles.error}>{deleteError}</Text>}
         <View style={styles.popupActions}>
@@ -302,9 +303,8 @@ export default function SettingsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 14, padding: 12, paddingBottom: 110 },
-  title: { color: WQ.heading, fontFamily: WQ_FONT.bold, fontSize: 26 },
-  card: { backgroundColor: WQ.surface, borderRadius: 22, gap: 16, padding: 16, ...WQ_SHADOW },
+  content: { ...WQ_UI.page },
+  card: { ...WQ_UI.card, gap: 16, padding: 16 },
   cardTitle: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 18 },
 
   // one setting
@@ -314,8 +314,8 @@ const styles = StyleSheet.create({
   toggleLine: { alignItems: 'center', flexDirection: 'row', gap: 16 },
 
   // three-way choice
-  segmented: { backgroundColor: WQ.mint, borderRadius: 12, flexDirection: 'row', gap: 4, marginTop: 6, padding: 4 },
-  segment: { alignItems: 'center', borderRadius: 8, flex: 1, justifyContent: 'center', minHeight: 44, paddingHorizontal: 4 },
+  segmented: { backgroundColor: WQ.mint, borderColor: WQ.line, borderRadius: 14, borderWidth: 1, flexDirection: 'row', gap: 4, marginTop: 6, padding: 4 },
+  segment: { alignItems: 'center', borderRadius: 10, flex: 1, justifyContent: 'center', minHeight: 44, paddingHorizontal: 4 },
   segmentSelected: { backgroundColor: WQ.ink },
   segmentText: { color: WQ.ink, fontFamily: WQ_FONT.medium, fontSize: 13 },
   segmentTextSelected: { color: WQ.white, fontFamily: WQ_FONT.bold },
@@ -325,15 +325,15 @@ const styles = StyleSheet.create({
   btnGrow: { flex: 1 },
   btnBusy: { opacity: 0.6 },
   btnPrimary: { backgroundColor: WQ.ink },
-  btnSecondary: { backgroundColor: WQ.mint, borderColor: 'rgba(18,64,63,0.35)', borderWidth: 1.5 },
+  btnSecondary: { backgroundColor: WQ.mint, borderColor: WQ.lineStrong, borderWidth: 1.5 },
   btnDanger: { backgroundColor: WQ.error },
-  btnDangerOutline: { borderColor: WQ.error, borderWidth: 1.5 },
+  btnDangerOutline: { backgroundColor: WQ.white, borderColor: WQ.error, borderWidth: 1.5 },
   btnText: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 15 },
   btnTextLight: { color: WQ.white },
   btnTextDanger: { color: WQ.error },
 
   // popups
-  backdrop: { backgroundColor: 'rgba(10,50,60,0.45)', flex: 1, justifyContent: 'center', paddingHorizontal: 24 },
+  backdrop: { backgroundColor: WQ.overlay, flex: 1, justifyContent: 'center', paddingHorizontal: 24 },
   popup: { alignSelf: 'center', backgroundColor: WQ.white, borderRadius: 24, gap: 12, maxWidth: 400, padding: 24, width: '100%' },
   popupTitle: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 20, textAlign: 'center' },
   popupText: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 15, textAlign: 'center' },
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
   label: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 13, marginBottom: 4 },
   input: {
     backgroundColor: WQ.white,
-    borderColor: WQ.line,
+    borderColor: WQ.lineStrong,
     borderRadius: WQ.radiusSm,
     borderWidth: 1.5,
     color: WQ.ink,

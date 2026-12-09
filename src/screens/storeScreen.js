@@ -4,10 +4,13 @@ import Text from '../components/AppText';
 import BubbleLoader from '../components/aquarium/BubbleLoader';
 import FishSprite from '../components/aquarium/FishSprite';
 import ItemSprite from '../components/aquarium/ItemSprite';
+import RoomHeading from '../components/wq/RoomHeading';
 import WqScreen from '../components/wq/WqScreen';
 import { FISH_KEYS } from '../constants/fishAssets';
 import { ITEM_KEYS } from '../constants/itemAssets';
-import { WQ, WQ_FONT, WQ_SHADOW } from '../constants/wq';
+import { Ionicons } from '@expo/vector-icons';
+import { WQ, WQ_FONT, WQ_SHADOW, WQ_UI } from '../constants/wq';
+import { useSettings } from '../context/settings';
 import { api } from '../lib/api';
 
 // shopkeeper Russ
@@ -24,29 +27,36 @@ const fishKeyFor = (imageKey) =>
 const itemKeyFor = (imageKey) =>
   ITEM_KEYS.includes(imageKey) ? imageKey : (ITEM_KEYS[0] ?? null);
 
-// fish picture in box the size of fish
-function FishImage({ imageKey, width }) {
+// Every picture is drawn inside a box of the same size (width x height), whatever it shows, so
+// tiles and the preview card never change size between a fish and a piece of decor.
+const boxHeight = (width, height) => height ?? Math.round(width * 0.66);
+
+// fish picture, centered in its box (fish art is 640 x 416)
+function FishImage({ imageKey, width, height }) {
+  const box = boxHeight(width, height);
+  const fishHeight = width * (416 / 640);
   return (
-    <View style={{ width, height: width * 0.62 }}>
-      <FishSprite fishKey={fishKeyFor(imageKey)} width={width} style={{ top: 0, left: 0 }} />
+    <View style={{ width, height: box }}>
+      <FishSprite fishKey={fishKeyFor(imageKey)} width={width} style={{ top: (box - fishHeight) / 2, left: 0 }} />
     </View>
   );
 }
 
-// item picture in box the size of fish
-function ItemImage({ imageKey, width }) {
+// item picture, centered in its box (item art is square, so it is as tall as the box)
+function ItemImage({ imageKey, width, height }) {
+  const box = boxHeight(width, height);
   return (
-    <View style={{ width, height: width * 0.62 }}>
-      <ItemSprite itemKey={itemKeyFor(imageKey)} width={width} />
+    <View style={{ alignItems: 'center', height: box, justifyContent: 'center', width }}>
+      <ItemSprite itemKey={itemKeyFor(imageKey)} width={Math.min(width, box)} />
     </View>
   );
 }
 
 // picture of a fish or an item
-function ThingImage({ kind, imageKey, width }) {
+function ThingImage({ kind, imageKey, width, height }) {
   return kind === 'item'
-    ? <ItemImage imageKey={imageKey} width={width} />
-    : <FishImage imageKey={imageKey} width={width} />;
+    ? <ItemImage imageKey={imageKey} width={width} height={height} />
+    : <FishImage imageKey={imageKey} width={width} height={height} />;
 }
 
 // button used in preview card and popup
@@ -83,13 +93,16 @@ function Popup({ visible, onClose, children }) {
         style={styles.backdrop}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <View style={styles.popup}>{children}</View>
+        <View style={styles.popup} accessibilityViewIsModal>{children}</View>
       </KeyboardAvoidingView>
     </Modal>
   );
 }
 
 export default function StoreScreen({ navigation }) {
+  // reserved text heights follow Settings > Text size
+  const { textScale } = useSettings();
+
   // fish for sale from server
   const [avatars, setAvatars] = useState([]);
 
@@ -122,7 +135,8 @@ export default function StoreScreen({ navigation }) {
     Promise.all([api('/api/avatars'), api('/api/items'), api('/api/users/me')])
       .then(([fish, decorations, me]) => {
         setAvatars(fish);
-        setItems(decorations);
+        // cheapest first, so free starter decor leads the shelf
+        setItems([...decorations].sort((a, b) => a.price - b.price));
         setWallet({
           points: me.points,
           ownedAvatarIds: me.ownedAvatarIds,
@@ -223,7 +237,8 @@ export default function StoreScreen({ navigation }) {
   };
 
   // button under preview
-  let action = { label: 'Buy', disabled: true, onPress: undefined };
+  // (nothing picked yet: the preview shows the fish you are using)
+  let action = { label: 'In use', disabled: true, onPress: undefined };
   if (selected) {
     if (!isOwned(selected, kind)) action = { label: 'Buy', disabled: false, onPress: openBuy };
     else if (kind === 'item') action = { label: 'Owned', disabled: true, onPress: undefined };
@@ -231,16 +246,29 @@ export default function StoreScreen({ navigation }) {
     else action = { label: 'Use', disabled: false, onPress: handleEquip };
   }
 
+  // one line about the picked thing, shown when there is no newer message
+  let priceNote = '';
+  if (selected) {
+    if (!isOwned(selected, kind)) priceNote = `${selected.price} coins`;
+    else if (kind === 'item') priceNote = 'Yours. Place it from your Tank.';
+    else priceNote = isEquipped(selected) ? 'This is your fish.' : 'Yours. Tap Use to swim as it.';
+  }
+
   return (
     <WqScreen crumb="Store" active="Store" navigation={navigation}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         {/* title and points */}
-        <View style={styles.header}>
-          <Text accessibilityRole="header" style={styles.title}>Store</Text>
-          <View style={styles.pointsPill}>
-            <Text style={styles.pointsText}>{loaded ? wallet.points : '…'} coins</Text>
-          </View>
-        </View>
+        <RoomHeading
+          eyebrow="RUSS’S REEF SHOP"
+          title="Store"
+          subtitle="Spend the coins you earn in games on new fish and tank decor."
+          right={(
+            <View style={WQ_UI.coins} accessible accessibilityLabel={loaded ? `${wallet.points} coins` : 'Loading coins'}>
+              <Ionicons name="ellipse" size={12} color="#e0b23a" />
+              <Text style={WQ_UI.coinsText}>{loaded ? wallet.points : '…'}</Text>
+            </View>
+          )}
+        />
 
         {/* shopkeeper on the left, preview on the right */}
         <View style={styles.shopRow}>
@@ -263,17 +291,20 @@ export default function StoreScreen({ navigation }) {
           <Text style={styles.shopQuote}>&ldquo;Keep it simple, stupid.&rdquo;</Text>
         </View>
 
-        {/* preview of the picked fish or item */}
+        {/* preview of the picked fish or item. Every part keeps its place and height (two lines are
+            held for the name and for the note), so the card is the same size whatever is picked. */}
         <View style={styles.preview}>
           <View style={styles.previewImage}>
-            {shown && <ThingImage kind={shownKind} imageKey={shown.imageKey} width={120} />}
+            {shown && <ThingImage kind={shownKind} imageKey={shown.imageKey} width={112} height={88} />}
           </View>
-          {shown && <Text style={styles.previewName}>{shown.name}</Text>}
-          {!!message && (
-            <Text accessibilityLiveRegion="polite" style={styles.previewNote}>
-              {message}
+          <View style={[styles.previewLines, { minHeight: 40 * textScale }]}>
+            <Text style={styles.previewName} numberOfLines={2}>{shown?.name ?? ' '}</Text>
+          </View>
+          <View style={[styles.previewLines, { minHeight: 36 * textScale }]}>
+            <Text accessibilityLiveRegion="polite" style={styles.previewNote} numberOfLines={2}>
+              {message || (selected ? priceNote : 'Tap a fish or decor below to look closer.')}
             </Text>
-          )}
+          </View>
 
           {/* buy, use, owned, in use, disabled */}
           <Button
@@ -287,7 +318,7 @@ export default function StoreScreen({ navigation }) {
         </View>
 
         {!loaded && !loadError && <BubbleLoader label="Loading the store..." />}
-        {loadError && (
+        {!!loadError && (
           <View style={styles.panel}>
             <Text accessibilityRole="alert" style={styles.error}>{loadError}</Text>
           </View>
@@ -297,8 +328,8 @@ export default function StoreScreen({ navigation }) {
           <>
             {/* fish for sale */}
             <View style={styles.panel}>
-              <Text style={styles.panelTitle}>Avatars</Text>
-              <Text style={styles.description}>Customize your avatar</Text>
+              <Text accessibilityRole="header" style={styles.panelTitle}>Fish</Text>
+              <Text style={styles.description}>Pick the fish everyone sees you as.</Text>
 
               {/* one tile per fish from server */}
               <View style={styles.grid}>
@@ -313,7 +344,7 @@ export default function StoreScreen({ navigation }) {
                       accessibilityLabel={`${avatar.name}, ${tileLabel(avatar, 'avatar')}`}
                       accessibilityState={{ selected: picked }}
                     >
-                      <FishImage imageKey={avatar.imageKey} width={64} />
+                      <FishImage imageKey={avatar.imageKey} width={64} height={48} />
                       <Text style={styles.tileLabel} numberOfLines={1}>
                         {tileLabel(avatar, 'avatar')}
                       </Text>
@@ -325,8 +356,8 @@ export default function StoreScreen({ navigation }) {
 
             {/* decorations for sale */}
             <View style={styles.panel}>
-              <Text style={styles.panelTitle}>Decorations</Text>
-              <Text style={styles.description}>Obtain profile decorations</Text>
+              <Text accessibilityRole="header" style={styles.panelTitle}>Tank decor</Text>
+              <Text style={styles.description}>Pieces to place in your tank.</Text>
 
               {/* one tile per item from server */}
               <View style={styles.grid}>
@@ -341,7 +372,7 @@ export default function StoreScreen({ navigation }) {
                       accessibilityLabel={`${item.name}, ${tileLabel(item, 'item')}`}
                       accessibilityState={{ selected: picked }}
                     >
-                      <ItemImage imageKey={item.imageKey} width={64} />
+                      <ItemImage imageKey={item.imageKey} width={64} height={48} />
                       <Text style={styles.tileLabel} numberOfLines={1}>
                         {tileLabel(item, 'item')}
                       </Text>
@@ -358,9 +389,9 @@ export default function StoreScreen({ navigation }) {
       <Popup visible={popupOpen} onClose={() => setPopupOpen(false)}>
         {selected && (
           <>
-            <Text style={styles.popupTitle}>Buy {selected.name}?</Text>
+            <Text accessibilityRole="header" style={styles.popupTitle}>Buy {selected.name}?</Text>
             <View style={styles.popupImage}>
-              <ThingImage kind={kind} imageKey={selected.imageKey} width={110} />
+              <ThingImage kind={kind} imageKey={selected.imageKey} width={110} height={90} />
             </View>
 
             {/* cost and balance */}
@@ -399,25 +430,14 @@ export default function StoreScreen({ navigation }) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { flex: 1 },
-  content: { gap: 14, padding: 12, paddingBottom: 110 },
-
-  // title and points
-  header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  title: { color: WQ.heading, fontFamily: WQ_FONT.bold, fontSize: 26 },
-  pointsPill: {
-    backgroundColor: 'rgba(160,224,32,0.25)',
-    borderColor: WQ.darkGreen,
-    borderRadius: 20,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  pointsText: { color: WQ.heading, fontFamily: WQ_FONT.bold, fontSize: 14 },
+  content: { ...WQ_UI.page },
 
   // shopkeeper picture
   shopRow: { alignItems: 'stretch', flexDirection: 'row', gap: 12 },
   shopkeeper: {
-    borderRadius: WQ.radius,
+    borderColor: WQ.line,
+    borderRadius: WQ.radiusLg,
+    borderWidth: 1,
     flex: 1,
     justifyContent: 'flex-end',
     minHeight: 300,
@@ -425,7 +445,7 @@ const styles = StyleSheet.create({
   },
   shopkeeperImage: { height: '100%', position: 'absolute', width: '100%' },
   shopSign: {
-    backgroundColor: '#fff',
+    backgroundColor: WQ.surfaceStrong,
     borderRadius: WQ.radiusSm,
     margin: 8,
     padding: 8,
@@ -434,70 +454,75 @@ const styles = StyleSheet.create({
   shopSignText: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 11 },
   shopRight: { flex: 1, gap: 8 },
   shopQuoteBox: {
-    backgroundColor: '#fff',
-    borderRadius: WQ.radiusSm,
+    backgroundColor: WQ.surface,
+    borderColor: WQ.line,
+    borderRadius: WQ.radius,
+    borderWidth: 1,
     gap: 4,
     padding: 8,
   },
-  shopEyebrow: { color: WQ.text, fontFamily: WQ_FONT.bold, fontSize: 10, letterSpacing: 0.8 },
+  shopEyebrow: { color: WQ.text, fontFamily: WQ_FONT.extra, fontSize: 11, letterSpacing: 0.8 },
   shopQuote: { color: WQ.heading, fontFamily: WQ_FONT.bold, fontSize: 16 },
 
-  // preview card
+  // preview card: fills its column and keeps one size for every fish and item
   preview: {
     alignItems: 'center',
-    alignSelf: 'center',
     backgroundColor: WQ.surface,
-    borderColor: 'rgba(255,255,255,0.65)',
-    borderRadius: WQ.radius,
+    borderColor: WQ.line,
+    borderRadius: WQ.radiusLg,
     borderWidth: 1,
-    gap: 10,
-    padding: 14,
+    flexGrow: 1,
+    gap: 8,
+    justifyContent: 'space-between',
+    padding: 12,
     width: '100%',
     ...WQ_SHADOW,
   },
   previewImage: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.5)',
-    borderColor: 'rgba(96,160,192,0.4)',
-    borderRadius: WQ.radiusSm,
+    backgroundColor: WQ.mint,
+    borderColor: WQ.line,
+    borderRadius: 12,
     borderWidth: 1,
-    height: 110,
+    height: 104,
     justifyContent: 'center',
+    overflow: 'hidden',
     width: '100%',
   },
-  previewName: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 15 },
-  previewNote: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 13, textAlign: 'center' },
+  previewLines: { alignSelf: 'stretch', justifyContent: 'center' },
+  previewName: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 15, lineHeight: 20, textAlign: 'center' },
+  previewNote: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 13, lineHeight: 18, textAlign: 'center' },
 
   // grids
-  panel: { backgroundColor: WQ.surface, borderColor: 'rgba(255,255,255,0.65)', borderRadius: WQ.radius, borderWidth: 1, padding: 14, ...WQ_SHADOW },
-  panelTitle: { color: WQ.heading, fontFamily: WQ_FONT.bold, fontSize: 20 },
+  panel: { backgroundColor: WQ.surface, borderColor: WQ.line, borderRadius: WQ.radiusLg, borderWidth: 1, padding: 14, ...WQ_SHADOW },
+  panelTitle: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 18 },
   description: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 13, marginTop: 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   tile: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.55)',
-    borderColor: WQ.tileLine,
-    borderRadius: WQ.radiusSm,
-    borderWidth: 1,
+    backgroundColor: WQ.mint,
+    borderColor: WQ.line,
+    borderRadius: 12,
+    borderWidth: 2,
     gap: 4,
     paddingVertical: 8,
     width: '23%',
   },
-  tileSelected: { backgroundColor: 'rgba(255,255,255,0.95)', borderColor: WQ.ink, borderWidth: 2 },
+  tileSelected: { backgroundColor: '#f4fbd9', borderColor: WQ.ink },
   // darker green than the web's #398000 so it passes contrast on the tile
   tileLabel: { color: '#2e6600', fontFamily: WQ_FONT.bold, fontSize: 11 },
 
   // buttons
-  btn: { alignItems: 'center', borderRadius: 999, height: 46, justifyContent: 'center', minWidth: 120, paddingHorizontal: 20 },
+  btn: { alignItems: 'center', borderRadius: 999, height: 48, justifyContent: 'center', minWidth: 120, paddingHorizontal: 20 },
   btnGrow: { flex: 1, minWidth: 0 },
   btnDim: { opacity: 0.5 },
   btnPrimary: { backgroundColor: WQ.ink },
-  btnSecondary: { backgroundColor: WQ.mint, borderColor: 'rgba(18,64,63,0.35)', borderWidth: 1.5 },
+  btnSecondary: { backgroundColor: WQ.mint, borderColor: WQ.lineStrong, borderWidth: 1.5 },
   btnTextLight: { color: WQ.white, fontFamily: WQ_FONT.bold, fontSize: 15 },
   btnTextDark: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 15 },
 
   // buy popup
-  backdrop: { backgroundColor: 'rgba(10,50,60,0.45)', flex: 1, justifyContent: 'center', paddingHorizontal: 24 },
+  backdrop: { backgroundColor: WQ.overlay, flex: 1, justifyContent: 'center', paddingHorizontal: 24 },
   popup: { alignSelf: 'center', backgroundColor: WQ.white, borderRadius: 24, gap: 12, maxWidth: 400, padding: 24, width: '100%' },
   popupTitle: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 20, textAlign: 'center' },
   popupImage: { alignItems: 'center', alignSelf: 'center', justifyContent: 'center', paddingVertical: 8 },

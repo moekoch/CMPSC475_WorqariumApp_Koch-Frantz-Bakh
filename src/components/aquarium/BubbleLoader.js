@@ -158,13 +158,16 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '-35deg' }],
     width: 10,
   },
+  // dark chip, so the label reads on light rooms as well as on deep water
   label: {
+    backgroundColor: 'rgba(18,64,63,0.92)',
+    borderRadius: 999,
     color: COLORS.pearl,
     fontFamily: FONTS.bodyBold,
     fontSize: 15,
+    overflow: 'hidden',
+    paddingHorizontal: 14,
+    paddingVertical: 5,
     textAlign: 'center',
-    textShadowColor: 'rgba(0,36,70,0.7)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 4,
   },
 });

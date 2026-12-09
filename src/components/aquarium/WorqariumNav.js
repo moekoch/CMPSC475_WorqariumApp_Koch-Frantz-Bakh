@@ -29,7 +29,7 @@ export default function WorqariumNav({ active, onNavigate, navigation }) {
 
   return (
     <View style={[styles.wrap, { bottom: Math.max(insets.bottom, 10) }]} pointerEvents="box-none">
-      <View style={styles.card}>
+      <View style={styles.card} accessibilityRole="tablist" accessibilityLabel="Places">
         {TABS.map((tab) => {
           const isActive = current === tab.key;
           return (
@@ -46,12 +46,12 @@ export default function WorqariumNav({ active, onNavigate, navigation }) {
                 pressed && styles.pressed,
               ]}
               hitSlop={4}
-              accessibilityRole="button"
+              accessibilityRole="tab"
               accessibilityLabel={tab.label}
               accessibilityState={{ selected: isActive }}
             >
-              <Ionicons name={tab.icon} size={22} color={isActive ? WQ.white : WQ.ink} />
-              <Text style={[styles.label, isActive && styles.labelActive]} numberOfLines={1}>
+              <Ionicons name={isActive ? tab.icon.replace('-outline', '') : tab.icon} size={22} color={isActive ? WQ.lime : WQ.ink} />
+              <Text style={[styles.label, isActive && styles.labelActive]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
                 {tab.label}
               </Text>
             </Pressable>
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     gap: 6,
     padding: 8,
     backgroundColor: WQ.surfaceStrong,
-    borderColor: WQ.line,
+    borderColor: WQ.lineStrong,
     borderRadius: 28,
     borderWidth: 1,
     elevation: 8,
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   tabActive: { backgroundColor: WQ.ink },
-  label: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 10 },
+  label: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 11 },
   labelActive: { color: WQ.white },
   pressed: { opacity: 0.8, transform: [{ scale: 0.97 }] },
 });

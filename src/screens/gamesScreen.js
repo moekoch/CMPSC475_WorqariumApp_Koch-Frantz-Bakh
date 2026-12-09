@@ -3,8 +3,9 @@ import Text from '../components/AppText';
 import BlackjackImage from '../../assets/images/games/Blackjack.png';
 import GoFishImage from '../../assets/images/games/GoFish.png';
 import SpadesImage from '../../assets/images/games/Spades.png';
+import RoomHeading from '../components/wq/RoomHeading';
 import WqScreen from '../components/wq/WqScreen';
-import { WQ, WQ_FONT, WQ_SHADOW } from '../constants/wq';
+import { WQ, WQ_FONT, WQ_SHADOW, WQ_UI } from '../constants/wq';
 import WaterBackground, { GAMES_ROOM } from '../components/aquarium/WaterBackground';
 import { GAME_REWARDS } from '../lib/rewards';
 
@@ -20,14 +21,22 @@ export default function GamesScreen({ navigation }) {
       {/* the games room, standing behind the list */}
       <WaterBackground imageSource={GAMES_ROOM} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.heading}>
-          <Text style={styles.eyebrow}>THE REEF ARCADE</Text>
-          <Text accessibilityRole="header" style={styles.title}>Pick your game</Text>
-          <Text style={styles.description}>Three ways to make a splash. Choose a table and dive in.</Text>
-          <Text style={styles.description}>
-            Every round earns coins: {GAME_REWARDS.win} for a win, {GAME_REWARDS.draw} for a tie, {GAME_REWARDS.loss} just for playing.
-          </Text>
-        </View>
+        {/* dark banner, so the heading never sits straight on the room picture */}
+        <RoomHeading
+          tone="ink"
+          eyebrow="THE REEF ARCADE"
+          title="Pick your game"
+          subtitle="Three ways to make a splash. Choose a table and dive in."
+        >
+          <View style={styles.rewards} accessible accessibilityLabel={`Every round earns coins: ${GAME_REWARDS.win} for a win, ${GAME_REWARDS.draw} for a tie, ${GAME_REWARDS.loss} for playing.`}>
+            {[['Win', GAME_REWARDS.win], ['Tie', GAME_REWARDS.draw], ['Play', GAME_REWARDS.loss]].map(([label, coins]) => (
+              <View key={label} style={styles.reward}>
+                <Text style={styles.rewardCoins}>+{coins}</Text>
+                <Text style={styles.rewardLabel}>{label}</Text>
+              </View>
+            ))}
+          </View>
+        </RoomHeading>
 
         {GAMES.map((game) => (
           <View key={game.route} style={styles.card}>
@@ -43,7 +52,7 @@ export default function GamesScreen({ navigation }) {
                   onPress={() => navigation.navigate(game.route)}
                   style={({ pressed }) => [styles.play, pressed && styles.pressed]}
                 >
-                  <Text style={styles.playText}>Play now ›</Text>
+                  <Text style={styles.playText}>Play now</Text>
                 </Pressable>
                 {game.friend && (
                   <Pressable
@@ -52,7 +61,7 @@ export default function GamesScreen({ navigation }) {
                     onPress={() => navigation.navigate(game.friend)}
                     style={({ pressed }) => [styles.challenge, pressed && styles.pressed]}
                   >
-                    <Text style={styles.challengeText}>Challenge ›</Text>
+                    <Text style={styles.challengeText}>Challenge</Text>
                   </Pressable>
                 )}
               </View>
@@ -72,16 +81,18 @@ export default function GamesScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 12, padding: 14, paddingBottom: 110 },
-  heading: { gap: 2 },
-  eyebrow: { color: WQ.text, fontFamily: WQ_FONT.extra, fontSize: 11, letterSpacing: 1.4 },
-  title: { color: WQ.ink, fontFamily: WQ_FONT.extra, fontSize: 28 },
-  description: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 14 },
+  content: { ...WQ_UI.page },
+  // coin rewards, inside the dark banner
+  rewards: { flexDirection: 'row', gap: 8, marginTop: 8 },
+  reward: { alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.12)', borderColor: 'rgba(255,255,255,0.28)', borderRadius: 12, borderWidth: 1, flex: 1, paddingVertical: 6 },
+  rewardCoins: { color: WQ.lime, fontFamily: WQ_FONT.extra, fontSize: 16 },
+  rewardLabel: { color: WQ.onInk, fontFamily: WQ_FONT.medium, fontSize: 12 },
+  // solid cards: the room picture never shows through behind text
   card: {
     alignItems: 'center',
-    backgroundColor: WQ.surface,
+    backgroundColor: WQ.surfaceStrong,
     borderColor: WQ.line,
-    borderRadius: WQ.radius,
+    borderRadius: WQ.radiusLg,
     borderWidth: 1,
     flexDirection: 'row',
     gap: 8,
@@ -89,15 +100,29 @@ const styles = StyleSheet.create({
     ...WQ_SHADOW,
   },
   copy: { flex: 1, gap: 2, minWidth: 0 },
-  tag: { color: WQ.text, fontFamily: WQ_FONT.extra, fontSize: 10, letterSpacing: 1.2 },
-  gameTitle: { color: WQ.ink, fontFamily: WQ_FONT.extra, fontSize: 22 },
-  subtitle: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 13 },
-  detail: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 12 },
+  tag: {
+    alignSelf: 'flex-start',
+    backgroundColor: WQ.mint,
+    borderColor: WQ.line,
+    borderRadius: WQ.radiusPill,
+    borderWidth: 1,
+    color: WQ.ink,
+    fontFamily: WQ_FONT.extra,
+    fontSize: 10,
+    letterSpacing: 1,
+    marginBottom: 2,
+    overflow: 'hidden',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  gameTitle: { color: WQ.heading, fontFamily: WQ_FONT.extra, fontSize: 22 },
+  subtitle: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 14 },
+  detail: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 13, lineHeight: 18 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
   play: { alignItems: 'center', backgroundColor: WQ.ink, borderRadius: WQ.radiusPill, justifyContent: 'center', minHeight: 44, paddingHorizontal: 16 },
   playText: { color: WQ.lime, fontFamily: WQ_FONT.bold, fontSize: 14 },
-  challenge: { alignItems: 'center', borderColor: WQ.ink, borderRadius: WQ.radiusPill, borderWidth: 1.5, justifyContent: 'center', minHeight: 44, paddingHorizontal: 14 },
+  challenge: { alignItems: 'center', backgroundColor: WQ.mint, borderColor: WQ.lineStrong, borderRadius: WQ.radiusPill, borderWidth: 1.5, justifyContent: 'center', minHeight: 44, paddingHorizontal: 14 },
   challengeText: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 13 },
-  image: { height: 96, width: 96 },
+  image: { height: 88, width: 88 },
   pressed: { opacity: 0.85 },
 });

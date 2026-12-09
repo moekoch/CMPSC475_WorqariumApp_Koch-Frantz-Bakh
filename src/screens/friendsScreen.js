@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Text from '../components/AppText';
 import { FishImage } from '../components/wq/WqFish';
+import RoomHeading from '../components/wq/RoomHeading';
 import WqScreen from '../components/wq/WqScreen';
-import { WQ, WQ_FONT } from '../constants/wq';
+import { WQ, WQ_FONT, WQ_UI } from '../constants/wq';
 import { useFriends } from '../hooks/useFriends';
 import { api, clearToken } from '../lib/api';
 
@@ -55,10 +56,11 @@ export default function FriendsScreen({ navigation }) {
   return (
     <WqScreen crumb="Friends" active="Friends" navigation={navigation} username={me?.username}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <View>
-          <Text accessibilityRole="header" style={styles.title}>Friends</Text>
-          <Text style={styles.count}>{onlineCount} of {friends.length} online</Text>
-        </View>
+        <RoomHeading
+          eyebrow="YOUR SCHOOL"
+          title="Friends"
+          subtitle={`${onlineCount} of ${friends.length} online`}
+        />
 
         {/* add a friend by username */}
         <View style={styles.card}>
@@ -98,15 +100,15 @@ export default function FriendsScreen({ navigation }) {
         {/* requests waiting for an answer */}
         {requests.length > 0 && (
           <View style={styles.card}>
-            <Text style={styles.label}>Friend requests ({requests.length})</Text>
+            <Text accessibilityRole="header" style={styles.label}>Friend requests ({requests.length})</Text>
             {requests.map((request) => (
               <View key={request.id} style={styles.friend}>
                 <View style={styles.bubble}><FishImage avatarKey={request.avatarKey} width={34} /></View>
                 <Text style={styles.name} numberOfLines={1}>{request.username}</Text>
-                <Pressable onPress={() => acceptRequest(request.id)} accessibilityRole="button" style={styles.primarySmall}>
+                <Pressable onPress={() => acceptRequest(request.id)} accessibilityRole="button" accessibilityLabel={`Accept ${request.username}`} style={styles.primarySmall}>
                   <Text style={styles.primaryText}>Accept</Text>
                 </Pressable>
-                <Pressable onPress={() => declineRequest(request.id)} accessibilityRole="button" style={styles.ghostSmall}>
+                <Pressable onPress={() => declineRequest(request.id)} accessibilityRole="button" accessibilityLabel={`Decline ${request.username}`} style={styles.ghostSmall}>
                   <Text style={styles.ghostText}>Decline</Text>
                 </Pressable>
               </View>
@@ -115,6 +117,7 @@ export default function FriendsScreen({ navigation }) {
         )}
 
         <View style={styles.card}>
+          <Text accessibilityRole="header" style={styles.label}>Everyone ({friends.length})</Text>
           {friends.map((friend) => (
             <View key={friend.id} style={styles.friend}>
               {/* round bubble frame around the fish */}
@@ -126,8 +129,13 @@ export default function FriendsScreen({ navigation }) {
                   <Text style={styles.statusText}>{friend.online ? 'Online' : 'Offline'}</Text>
                 </View>
               </View>
-              <Pressable onPress={() => handleRemove(friend)} accessibilityRole="button" style={styles.ghostSmall}>
-                <Text style={styles.ghostText}>{confirmingRemoveId === friend.id ? 'Sure?' : 'Remove'}</Text>
+              <Pressable
+                onPress={() => handleRemove(friend)}
+                accessibilityRole="button"
+                accessibilityLabel={confirmingRemoveId === friend.id ? `Confirm removing ${friend.username}` : `Remove ${friend.username}`}
+                style={[styles.ghostSmall, confirmingRemoveId === friend.id && styles.confirm]}
+              >
+                <Text style={[styles.ghostText, confirmingRemoveId === friend.id && styles.confirmText]}>{confirmingRemoveId === friend.id ? 'Sure?' : 'Remove'}</Text>
               </Pressable>
             </View>
           ))}
@@ -139,17 +147,17 @@ export default function FriendsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 12, padding: 14, paddingBottom: 110 },
-  title: { color: WQ.ink, fontFamily: WQ_FONT.extra, fontSize: 28 },
-  count: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 14 },
-  card: { backgroundColor: WQ.surface, borderColor: WQ.line, borderRadius: WQ.radius, borderWidth: 1, gap: 8, padding: 14 },
-  label: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 14 },
+  content: { ...WQ_UI.page },
+  card: { ...WQ_UI.card },
+  label: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 16 },
   row: { flexDirection: 'row', gap: 8 },
-  input: { backgroundColor: WQ.white, borderColor: WQ.line, borderRadius: WQ.radiusPill, borderWidth: 1, color: WQ.ink, flex: 1, fontFamily: WQ_FONT.regular, fontSize: 14, minHeight: 44, paddingHorizontal: 14 },
+  input: { backgroundColor: WQ.white, borderColor: WQ.lineStrong, borderRadius: WQ.radiusPill, borderWidth: 1, color: WQ.ink, flex: 1, fontFamily: WQ_FONT.regular, fontSize: 14, minHeight: 44, paddingHorizontal: 14 },
   primary: { alignItems: 'center', backgroundColor: WQ.ink, borderRadius: WQ.radiusPill, justifyContent: 'center', minHeight: 44, paddingHorizontal: 18 },
-  primarySmall: { alignItems: 'center', backgroundColor: WQ.ink, borderRadius: WQ.radiusPill, justifyContent: 'center', minHeight: 40, paddingHorizontal: 12 },
+  primarySmall: { alignItems: 'center', backgroundColor: WQ.ink, borderRadius: WQ.radiusPill, justifyContent: 'center', minHeight: 44, paddingHorizontal: 12 },
   primaryText: { color: WQ.lime, fontFamily: WQ_FONT.bold, fontSize: 13 },
-  ghostSmall: { alignItems: 'center', borderColor: WQ.ink, borderRadius: WQ.radiusPill, borderWidth: 1.5, justifyContent: 'center', minHeight: 40, paddingHorizontal: 12 },
+  ghostSmall: { alignItems: 'center', backgroundColor: WQ.mint, borderColor: WQ.lineStrong, borderRadius: WQ.radiusPill, borderWidth: 1.5, justifyContent: 'center', minHeight: 44, paddingHorizontal: 12 },
+  confirm: { backgroundColor: WQ.white, borderColor: WQ.error },
+  confirmText: { color: WQ.error },
   ghostText: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 13 },
   off: { opacity: 0.45 },
   note: { color: WQ.ink, fontFamily: WQ_FONT.medium, fontSize: 13 },
@@ -159,8 +167,8 @@ const styles = StyleSheet.create({
   nameBox: { flex: 1, minWidth: 0 },
   name: { color: WQ.ink, flex: 1, fontFamily: WQ_FONT.bold, fontSize: 14 },
   status: { alignItems: 'center', flexDirection: 'row', gap: 5 },
-  dot: { backgroundColor: '#9aa9a8', borderRadius: 5, height: 9, width: 9 },
-  dotOn: { backgroundColor: '#3fae2a' },
+  dot: { backgroundColor: WQ.white, borderColor: '#7d8f8d', borderRadius: 5, borderWidth: 2, height: 10, width: 10 },
+  dotOn: { backgroundColor: '#2f9a1f', borderColor: '#2f9a1f' },
   statusText: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 12 },
   empty: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 14 },
 });

@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSettings } from '../../context/settings';
 import { Animated, Dimensions, Easing, StyleSheet, View } from 'react-native';
 import { COLORS } from '../../constants/theme';
 
 const { width: SCREEN_W } = Dimensions.get('window');
 
-function Bubble({ size, left, duration, delay }) {
-  const progress = useRef(new Animated.Value(0)).current;
+function Bubble({ size, left, duration, delay, rise }) {
+  const [progress] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     const loop = Animated.loop(
@@ -24,7 +24,8 @@ function Bubble({ size, left, duration, delay }) {
     return () => loop.stop();
   }, [progress, duration, delay]);
 
-  const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [0, -420] });
+
+  const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [0, -rise] });
   const translateX = progress.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, size * 0.6, 0] });
   const opacity = progress.interpolate({ inputRange: [0, 0.1, 0.85, 1], outputRange: [0, 0.9, 0.7, 0] });
 
@@ -59,8 +60,11 @@ function Bubble({ size, left, duration, delay }) {
   );
 }
 
-/** Ambient rising bubbles. Keep `count` low (6-12) — this is atmosphere, not confetti. */
-export default function Bubbles({ count = 8, region = SCREEN_W }) {
+/**
+ * Ambient rising bubbles. Keep `count` low (6-12) — this is atmosphere, not confetti.
+ * `region` is how wide the bubbles spread and `rise` is how far up they float before fading.
+ */
+export default function Bubbles({ count = 8, region = SCREEN_W, rise = 420 }) {
   const { reduceMotion } = useSettings();
   const bubbles = useMemo(
     () =>
@@ -77,9 +81,9 @@ export default function Bubbles({ count = 8, region = SCREEN_W }) {
   if (reduceMotion) return null; // still water
 
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <View pointerEvents="none" style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {bubbles.map(({key, ...props}) => (
-        <Bubble key={key} {...props} />
+        <Bubble key={key} rise={rise} {...props} />
       ))}
     </View>
   );

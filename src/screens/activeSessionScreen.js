@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ImageBackground, Pressable, StyleSheet, View } from 'react-native';
 import Text from '../components/AppText';
 import BubbleLoader from '../components/aquarium/BubbleLoader';
+import Bubbles from '../components/aquarium/Bubbles';
 import ChatBar from '../components/wq/ChatBar';
 import WqFish from '../components/wq/WqFish';
 import { useDockSpace } from '../components/aquarium/WorqariumNav';
@@ -97,6 +98,7 @@ export default function ActiveSessionScreen({ navigation }) {
           resizeMode="cover"
           style={styles.stage}
           imageStyle={styles.stageImage}
+          accessibilityIgnoresInvertColors
           onLayout={(e) => setArea({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
         >
           {/* tap the water to swim */}
@@ -105,6 +107,9 @@ export default function ActiveSessionScreen({ navigation }) {
             onPress={handleStagePress}
             accessibilityLabel="The Commons. Tap the water to swim."
           />
+          <View style={StyleSheet.absoluteFill} pointerEvents="none">
+            {area.width > 0 && <Bubbles count={6} region={area.width} rise={area.height * 0.7} />}
+          </View>
 
           {/* tap a part of the picture to go there */}
           {area.width > 0 && HOTSPOTS.map((hotspot) => (
@@ -160,26 +165,30 @@ export default function ActiveSessionScreen({ navigation }) {
 const styles = StyleSheet.create({
   // leaves room for the dock under the map
   content: { flex: 1, paddingHorizontal: 10, paddingTop: 10 },
-  stage: { borderRadius: 22, flex: 1, overflow: 'hidden' },
+  stage: { borderColor: WQ.line, borderRadius: 22, borderWidth: 1, flex: 1, overflow: 'hidden' },
   stageImage: { borderRadius: 22, height: '100%', width: '100%' },
   hotspot: { alignItems: 'center', borderRadius: 14, justifyContent: 'flex-end', position: 'absolute' },
   // the Library door is near the bottom of the map, so its label sits on top of the dome instead
   hotspotTop: { justifyContent: 'flex-start' },
   hotspotLabel: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.88)',
+    backgroundColor: WQ.surfaceStrong,
+    borderColor: WQ.line,
     borderRadius: 14,
+    borderWidth: 1,
     marginBottom: 6,
     marginTop: 6,
     maxWidth: '100%',
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
-  hotspotName: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 12 },
-  hotspotBlurb: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 10 },
+  hotspotName: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 13 },
+  hotspotBlurb: { color: WQ.text, fontFamily: WQ_FONT.medium, fontSize: 11 },
   titleChip: {
-    backgroundColor: 'rgba(255,255,255,0.85)',
+    backgroundColor: WQ.surfaceStrong,
+    borderColor: WQ.line,
     borderRadius: 14,
+    borderWidth: 1,
     left: 10,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -187,7 +196,7 @@ const styles = StyleSheet.create({
     top: 10,
   },
   title: { color: WQ.heading, fontFamily: WQ_FONT.bold, fontSize: 15 },
-  subtitle: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 11 },
+  subtitle: { color: WQ.text, fontFamily: WQ_FONT.medium, fontSize: 12 },
   status: { alignItems: 'center', bottom: 0, justifyContent: 'center', left: 0, position: 'absolute', right: 0, top: 0 },
   error: { alignSelf: 'center', backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: 12, bottom: 12, color: WQ.error, fontFamily: WQ_FONT.bold, fontSize: 13, overflow: 'hidden', paddingHorizontal: 12, paddingVertical: 6, position: 'absolute' },
 });
