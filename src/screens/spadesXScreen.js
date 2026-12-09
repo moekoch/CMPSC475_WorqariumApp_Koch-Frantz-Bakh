@@ -6,7 +6,7 @@ import GameTable from '../components/GameTable';
 import PlayerHand from '../components/PlayerHand';
 import FishSprite from '../components/aquarium/FishSprite';
 import { AERO, Glass, GlossButton, InfoModal, Orb, TopPill } from '../components/SpadesUI';
-import WaterBackground from '../components/aquarium/WaterBackground';
+import WaterBackground, { GAMES_ROOM } from '../components/aquarium/WaterBackground';
 import {
     DIFFICULTIES,
     HAND_SIZE,
@@ -356,7 +356,7 @@ export default function SpadesScreen({ navigation, multiplayer = false }) {
     return (
       <WaterBackground
         style={styles.root}
-        imageSource={require('../../assets/images/backgrounds/gameOcean.jpg')}
+        imageSource={GAMES_ROOM}
       >
         <View style={[styles.content, styles.lobbyContent]}>
           <View style={styles.topBar}>
@@ -469,7 +469,7 @@ export default function SpadesScreen({ navigation, multiplayer = false }) {
   return (
     <WaterBackground
       style={styles.root}
-      imageSource={require('../../assets/images/backgrounds/gameOcean.jpg')}
+      imageSource={GAMES_ROOM}
     >
       <View style={styles.content}>
         <View style={styles.topBar}>

@@ -8,7 +8,7 @@ import { api, clearToken } from '../lib/api';
 import { disconnectSocket } from '../lib/socket';
 
 // choices for each three-way setting: [value, label]
-const TEXT_SIZES = [['standard', 'Standard'], ['large', 'Large'], ['larger', 'Larger']];
+const TEXT_SIZES = [['standard', 'Standard'], ['large', 'Large'], ['larger', 'Larger'], ['largest', 'Largest']];
 const FOCUS_LENGTHS = [[15, '15 min'], [25, '25 min'], [45, '45 min']];
 const WHO = [['friends', 'Friends'], ['everyone', 'Everyone'], ['nobody', 'No one']];
 const CHAT_NOTIFICATIONS = [['mentions', 'Mentions'], ['all', 'All'], ['none', 'None']];

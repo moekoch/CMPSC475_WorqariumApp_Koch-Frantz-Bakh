@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Socket } from 'socket.io-client';
 import { api } from '../lib/api';
 import { connectSocket, disconnectSocket } from '../lib/socket';
+import { announceReward } from '../lib/rewards';
 
 // one fish in session positioned 0 to 1
 export type Player = {
@@ -64,6 +65,8 @@ export function useSession(sessionId: string) {
             socket.emit('session:join', { sessionId });
         };
         socket.on('connect', join);
+        // a match against other people paid out (the server records those itself)
+        socket.on('wallet:reward', announceReward);
         if (socket.connected) join();
 
         // timers that take each speech bubble down

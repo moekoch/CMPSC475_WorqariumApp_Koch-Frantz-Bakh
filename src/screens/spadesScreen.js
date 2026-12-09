@@ -5,7 +5,7 @@ import Text from '../components/AppText';
 import GameTable from '../components/GameTable';
 import PlayerHand from '../components/PlayerHand';
 import { AERO, Glass, GlossButton, InfoModal, Orb, TopPill } from '../components/SpadesUI';
-import WaterBackground from '../components/aquarium/WaterBackground';
+import WaterBackground, { GAMES_ROOM } from '../components/aquarium/WaterBackground';
 import {
   DIFFICULTIES,
   HAND_SIZE,
@@ -26,6 +26,7 @@ import {
   playCard,
 } from '../logic/gameLogic';
 import { getGameStatus } from '../logic/scoring';
+import { useGameReward } from '../lib/rewards';
 
 const TOP_INSET = Platform.OS === 'android' ? StatusBar.currentHeight || 28 : 54;
 const SIDE_W = 72;
@@ -208,6 +209,8 @@ export default function SpadesScreen({ navigation }) {
   const status = getGameStatus(game.scores);
   const gameOver = game.phase === 'roundOver' && status.over;
   const youWon = status.winner === 0;
+  // a finished game pays coins (see lib/rewards.js)
+  useGameReward('spades', gameOver ? (youWon ? 'win' : 'loss') : null);
   const turnLabel = useMemo(() => {
     if (game.phase === 'dealing') return game.dealer === 0 ? 'Your deal' : 'Waiting for dealer';
     if (game.phase === 'bidding') {
@@ -233,7 +236,7 @@ export default function SpadesScreen({ navigation }) {
   return (
     <WaterBackground
       style={styles.root}
-      imageSource={require('../../assets/images/backgrounds/gameOcean.jpg')}
+      imageSource={GAMES_ROOM}
     >
       <View style={styles.content}>
         <View style={styles.topBar}>

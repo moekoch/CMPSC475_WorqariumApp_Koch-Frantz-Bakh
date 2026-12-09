@@ -235,7 +235,7 @@ export default function StoreScreen({ navigation }) {
         <View style={styles.header}>
           <Text accessibilityRole="header" style={styles.title}>Store</Text>
           <View style={styles.pointsPill}>
-            <Text style={styles.pointsText}>{loaded ? wallet.points : '…'} pts</Text>
+            <Text style={styles.pointsText}>{loaded ? wallet.points : '…'} coins</Text>
           </View>
         </View>
 
@@ -339,14 +339,14 @@ export default function StoreScreen({ navigation }) {
 
             {/* cost and balance */}
             <Text style={styles.popupText}>
-              This costs {selected.price} pts. You have {wallet.points} pts
+              This costs {selected.price} coins. You have {wallet.points} coins
               {canAfford ? ` and will have ${wallet.points - selected.price} left.` : '.'}
             </Text>
 
             {/* not enough points */}
             {!canAfford && (
               <Text accessibilityRole="alert" style={styles.error}>
-                You need {selected.price - wallet.points} more points.
+                You need {selected.price - wallet.points} more coins.
               </Text>
             )}
 

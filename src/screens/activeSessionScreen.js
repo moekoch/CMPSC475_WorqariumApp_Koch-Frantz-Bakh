@@ -14,8 +14,8 @@ import { clearToken } from '../lib/api';
 const SESSION_ID = 'main';
 
 // size of the map picture, used to line the doors up with the artwork
-const MAP_WIDTH = 900;
-const MAP_HEIGHT = 1600;
+const MAP_WIDTH = 900; // mapPortrait.jpg
+const MAP_HEIGHT = 1800;
 
 // where fish may swim (fractions of the map), same as the web app
 const SWIM_BOUNDS = { minX: 0.04, maxX: 0.96, minY: 0.12, maxY: 0.95 };
@@ -24,11 +24,11 @@ const SWIM_BOUNDS = { minX: 0.04, maxX: 0.96, minY: 0.12, maxY: 0.95 };
 // your fish swims before the door opens. All numbers are fractions of the map picture.
 const HOTSPOTS = [
   { id: 'library', label: 'Library', blurb: 'Co-working', route: 'library', labelAtTop: true,
-    hit: { left: 0.08, top: 0.62, width: 0.84, height: 0.36 }, swimTo: { x: 0.45, y: 0.9 } },
+    hit: { left: 0.07, top: 0.65, width: 0.85, height: 0.29 }, swimTo: { x: 0.5, y: 0.9 } },
   { id: 'tank', label: 'Your Tank', blurb: 'Your own space', route: 'tank',
-    hit: { left: 0.15, top: 0.35, width: 0.35, height: 0.23 }, swimTo: { x: 0.31, y: 0.6 } },
+    hit: { left: 0.04, top: 0.38, width: 0.46, height: 0.22 }, swimTo: { x: 0.33, y: 0.62 } },
   { id: 'games', label: 'Games', blurb: 'Friendly rounds', route: 'games',
-    hit: { left: 0.51, top: 0.165, width: 0.37, height: 0.165 }, swimTo: { x: 0.63, y: 0.34 } },
+    hit: { left: 0.44, top: 0.18, width: 0.53, height: 0.18 }, swimTo: { x: 0.66, y: 0.39 } },
 ];
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   // leaves room for the dock under the map
   content: { flex: 1, paddingHorizontal: 10, paddingTop: 10 },
   stage: { borderRadius: 22, flex: 1, overflow: 'hidden' },
-  stageImage: { borderRadius: 22 },
+  stageImage: { borderRadius: 22, height: '100%', width: '100%' },
   hotspot: { alignItems: 'center', borderRadius: 14, justifyContent: 'flex-end', position: 'absolute' },
   // the Library door is near the bottom of the map, so its label sits on top of the dome instead
   hotspotTop: { justifyContent: 'flex-start' },

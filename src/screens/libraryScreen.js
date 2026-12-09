@@ -1,6 +1,5 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useReducer, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ImageBackground, Pressable, StyleSheet, View } from 'react-native';
 import Text from '../components/AppText';
 import BubbleLoader from '../components/aquarium/BubbleLoader';
 import ChatBar from '../components/wq/ChatBar';
@@ -119,7 +118,13 @@ export default function LibraryScreen({ navigation }) {
     <WqScreen crumb="Kelp Library" active="Library" navigation={navigation} username={self?.username}>
       <View style={[styles.content, { paddingBottom: dockSpace }]}>
         {/* the room fills the screen, with everyone's fish */}
-        <LinearGradient colors={WQ.library} style={styles.room}>
+        <ImageBackground
+          source={require('../../assets/images/backgrounds/libraryPortrait.jpg')}
+          resizeMode="cover"
+          style={styles.room}
+          imageStyle={styles.roomImage}
+          accessibilityIgnoresInvertColors
+        >
           <Pressable
             style={StyleSheet.absoluteFill}
             onPress={handleRoomPress}
@@ -165,7 +170,7 @@ export default function LibraryScreen({ navigation }) {
           {!!error && error !== 'unauthorized' && (
             <Text accessibilityRole="alert" style={styles.error}>{error}</Text>
           )}
-        </LinearGradient>
+        </ImageBackground>
         <ChatBar chat={session} />
       </View>
     </WqScreen>
@@ -173,6 +178,7 @@ export default function LibraryScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  roomImage: { borderRadius: 22, height: '100%', width: '100%' },
   // leaves room for the dock under the room
   content: { flex: 1, paddingHorizontal: 10, paddingTop: 10 },
   room: { borderRadius: 22, flex: 1, overflow: 'hidden' },

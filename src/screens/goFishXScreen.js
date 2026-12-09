@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Card from '../components/Card';
 import { AERO, Glass, GlossButton, TopPill } from '../components/GoFishUI';
 import BubbleLoader from '../components/aquarium/BubbleLoader';
-import WaterBackground from '../components/aquarium/WaterBackground';
+import WaterBackground, { GAMES_ROOM } from '../components/aquarium/WaterBackground';
 import { FISH_KEYS, getFish } from '../constants/fishAssets';
 import {
   CARD_BACK,
@@ -235,7 +235,7 @@ export default function GoFishScreen({ navigation }) {
   return (
     <WaterBackground
       style={styles.root}
-      imageSource={require('../../assets/images/backgrounds/gameOcean.jpg')}
+      imageSource={GAMES_ROOM}
     >
       <ScrollView
         contentContainerStyle={[styles.content, { paddingTop: insets.top + 14 }]}

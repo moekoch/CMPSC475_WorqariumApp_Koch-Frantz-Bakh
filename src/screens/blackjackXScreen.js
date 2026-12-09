@@ -3,7 +3,7 @@ import { Image, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } f
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Text from '../components/AppText';
 import BubbleLoader from '../components/aquarium/BubbleLoader';
-import WaterBackground from '../components/aquarium/WaterBackground';
+import WaterBackground, { GAMES_ROOM } from '../components/aquarium/WaterBackground';
 import { AERO, Glass, GlossButton, TopPill } from '../components/GoFishUI';
 import { getFish } from '../constants/fishAssets';
 import { CARD_BACK, CARD_IMAGES } from '../constants/gameConstants';
@@ -318,7 +318,7 @@ export default function BlackjackXScreen({ navigation }) {
       ? game.opponent.hand
       : Array.from({ length: opponentCardCount }, (_, index) => ({ hidden: true, index }));
   return (
-    <WaterBackground style={styles.root}>
+    <WaterBackground style={styles.root} imageSource={GAMES_ROOM}>
       <ScrollView
         contentContainerStyle={[
           styles.content,

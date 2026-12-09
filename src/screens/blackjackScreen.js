@@ -3,8 +3,9 @@ import { Image, Modal, ScrollView, StyleSheet, View } from 'react-native';
 import Text from '../components/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AERO, Glass, GlossButton, TopPill } from '../components/SpadesUI';
-import WaterBackground from '../components/aquarium/WaterBackground';
+import WaterBackground, { GAMES_ROOM } from '../components/aquarium/WaterBackground';
 import { FONTS } from '../constants/theme';
+import { useGameReward } from '../lib/rewards';
 
 const CARD_BACK = require('../../assets/images/cards/gray_back.png');
 const SHARK = require('../../assets/images/fish/shark.png');
@@ -106,20 +107,26 @@ function settleHand(playerHand, dealerHand) {
   const playerScore = getScore(playerHand);
   const dealerScore = getScore(dealerHand);
   let message;
+  let outcome;
 
   if (playerScore > 21) {
     message = 'Bust! The dealer wins.';
+    outcome = 'loss';
   } else if (dealerScore > 21) {
     message = 'The dealer busts! You win.';
+    outcome = 'win';
   } else if (playerScore > dealerScore) {
     message = 'You win!';
+    outcome = 'win';
   } else if (playerScore < dealerScore) {
     message = 'The dealer wins.';
+    outcome = 'loss';
   } else {
     message = 'It’s a tie.';
+    outcome = 'draw';
   }
 
-  return { playerHand, dealerHand, phase: 'finished', message };
+  return { playerHand, dealerHand, phase: 'finished', message, outcome };
 }
 
 function createGame() {
@@ -139,6 +146,7 @@ function createGame() {
           : playerNatural
             ? 'Blackjack! You win.'
             : 'The dealer has Blackjack.',
+      outcome: playerNatural && dealerNatural ? 'draw' : playerNatural ? 'win' : 'loss',
     };
   }
 
@@ -218,11 +226,13 @@ function PlayingCards({ cards, hideSecondCard = false }) {
 export default function BlackjackScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const [game, setGame] = useState(createGame);
+  // each finished hand pays coins (see lib/rewards.js)
+  useGameReward('blackjack', game.phase === 'finished' ? game.outcome : null);
   const playerScore = getScore(game.playerHand);
   const showDealerScore = game.phase === 'finished';
 
   return (
-    <WaterBackground style={styles.root}>
+    <WaterBackground style={styles.root} imageSource={GAMES_ROOM}>
       <ScrollView
         contentContainerStyle={[
           styles.content,

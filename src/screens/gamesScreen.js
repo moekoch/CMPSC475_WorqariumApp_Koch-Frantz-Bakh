@@ -5,6 +5,8 @@ import GoFishImage from '../../assets/images/games/GoFish.png';
 import SpadesImage from '../../assets/images/games/Spades.png';
 import WqScreen from '../components/wq/WqScreen';
 import { WQ, WQ_FONT, WQ_SHADOW } from '../constants/wq';
+import WaterBackground, { GAMES_ROOM } from '../components/aquarium/WaterBackground';
+import { GAME_REWARDS } from '../lib/rewards';
 
 const GAMES = [
   { title: 'Go Fish', subtitle: 'Make a match, build a book.', detail: 'A quick, cheerful game of memory and timing.', image: GoFishImage, route: 'goFish', friend: 'goFishFriend', tag: 'QUICK PLAY' },
@@ -15,11 +17,16 @@ const GAMES = [
 export default function GamesScreen({ navigation }) {
   return (
     <WqScreen crumb="Games" active="Games" navigation={navigation}>
+      {/* the games room, standing behind the list */}
+      <WaterBackground imageSource={GAMES_ROOM} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.heading}>
           <Text style={styles.eyebrow}>THE REEF ARCADE</Text>
           <Text accessibilityRole="header" style={styles.title}>Pick your game</Text>
           <Text style={styles.description}>Three ways to make a splash. Choose a table and dive in.</Text>
+          <Text style={styles.description}>
+            Every round earns coins: {GAME_REWARDS.win} for a win, {GAME_REWARDS.draw} for a tie, {GAME_REWARDS.loss} just for playing.
+          </Text>
         </View>
 
         {GAMES.map((game) => (

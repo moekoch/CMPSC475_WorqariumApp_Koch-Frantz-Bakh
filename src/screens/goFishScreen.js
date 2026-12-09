@@ -4,7 +4,7 @@ import Text from '../components/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Card from '../components/Card';
 import { AERO, Glass, GlossButton, TopPill } from '../components/GoFishUI';
-import WaterBackground from '../components/aquarium/WaterBackground';
+import WaterBackground, { GAMES_ROOM } from '../components/aquarium/WaterBackground';
 import {
   CARD_BACK,
   RANKS,
@@ -12,6 +12,7 @@ import {
   SUIT_NAMES,
 } from '../constants/gameConstants';
 import { COLORS, FONTS, RADII } from '../constants/theme';
+import { useGameReward } from '../lib/rewards';
 
 const RANK_NAMES = { A: 'Aces', J: 'Jacks', Q: 'Queens', K: 'Kings' };
 
@@ -242,6 +243,13 @@ function playComputerTurn(game) {
 
 export default function GoFishScreen({ navigation }) {
   const [game, setGame] = useState(createGame);
+  // each finished game pays coins (more books wins)
+  useGameReward(
+    'go-fish',
+    game.gameOver
+      ? game.playerBooks.length > game.computerBooks.length ? 'win' : game.playerBooks.length < game.computerBooks.length ? 'loss' : 'draw'
+      : null,
+  );
   const insets = useSafeAreaInsets();
 
   const newGame = () => setGame(createGame());
@@ -256,7 +264,7 @@ export default function GoFishScreen({ navigation }) {
   return (
     <WaterBackground
       style={styles.root}
-      imageSource={require('../../assets/images/backgrounds/gameOcean.jpg')}
+      imageSource={GAMES_ROOM}
     >
       <ScrollView
         contentContainerStyle={[styles.content, { paddingTop: insets.top + 14 }]}

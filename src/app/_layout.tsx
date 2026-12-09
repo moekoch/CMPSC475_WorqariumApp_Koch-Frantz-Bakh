@@ -4,6 +4,7 @@
 import { Stack } from 'expo-router';
 import React from 'react';
 import { SettingsProvider } from '../context/settings';
+import RewardToast from '../components/RewardToast';
 import useAppFonts from '../hooks/useAppFonts';
 
 export default function RootLayout() {
@@ -12,6 +13,7 @@ export default function RootLayout() {
   return (
     <SettingsProvider>
       <Stack screenOptions={{ headerShown: false }} />
+      <RewardToast />
     </SettingsProvider>
   );
 }

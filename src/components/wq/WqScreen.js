@@ -16,7 +16,7 @@ export default function WqScreen({ crumb, active, navigation, username, children
       {/* header */}
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <View style={styles.logo} accessibilityElementsHidden importantForAccessibility="no" />
-        <Text style={styles.brand} accessibilityRole="header">Worqarium</Text>
+        <Text style={styles.brand} accessibilityRole="header">Worquarium</Text>
         {!!crumb && <Text style={styles.crumb} numberOfLines={1}>/ {crumb}</Text>}
         {!!username && <Text style={styles.user} numberOfLines={1}>{username}</Text>}
         <Pressable

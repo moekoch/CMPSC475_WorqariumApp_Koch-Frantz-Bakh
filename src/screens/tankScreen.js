@@ -1,21 +1,30 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
-import { PanResponder, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, ImageBackground, PanResponder, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Text from '../components/AppText';
 import ItemSprite from '../components/aquarium/ItemSprite';
 import WqFish, { FishImage } from '../components/wq/WqFish';
 import WqScreen from '../components/wq/WqScreen';
 import { FISH_SPECIES } from '../constants/fishAssets';
+import { getItemScale } from '../constants/itemAssets';
 import { FISH_COLORS, WQ, WQ_FONT, WQ_SHADOW } from '../constants/wq';
 import { api, clearToken } from '../lib/api';
 
 const DEFAULT_FISH_KEY = 'blueTang';
-const DECOR_WIDTH = 64;
+// decor width as a share of the room width (times the item's own scale)
+const DECOR_SHARE = 0.24;
+// decor stands on the floor of tankPortrait.jpg: y is where its base touches the ground
+const FLOOR = { minX: 0.06, maxX: 0.94, minY: 0.62, maxY: 0.97 };
+const DROP_SPOTS = [
+  { x: 0.5, y: 0.8 }, { x: 0.24, y: 0.72 }, { x: 0.76, y: 0.72 }, { x: 0.34, y: 0.92 },
+  { x: 0.66, y: 0.92 }, { x: 0.14, y: 0.88 }, { x: 0.86, y: 0.88 }, { x: 0.5, y: 0.66 },
+];
+const NUDGE = 0.03;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 // one piece of decor in the tank; drag it around while decorating
-function DecorPiece({ item, position, areaWidth, areaHeight, draggable, onMove }) {
+function DecorPiece({ item, position, areaWidth, areaHeight, draggable, onMove, onRemove }) {
+  const size = areaWidth * DECOR_SHARE * getItemScale(item.imageKey);
   // the gesture is created once, so it reads the latest values from here
   const latest = useRef({ position, areaWidth, areaHeight, onMove });
   const start = useRef({ x: 0, y: 0 });
@@ -33,8 +42,8 @@ function DecorPiece({ item, position, areaWidth, areaHeight, draggable, onMove }
       if (!w || !h) return;
       move(
         item._id,
-        clamp(start.current.x + gesture.dx / w, 0.04, 0.96),
-        clamp(start.current.y + gesture.dy / h, 0.3, 0.95),
+        clamp(start.current.x + gesture.dx / w, FLOOR.minX, FLOOR.maxX),
+        clamp(start.current.y + gesture.dy / h, FLOOR.minY, FLOOR.maxY),
       );
     },
   }));
@@ -48,14 +57,32 @@ function DecorPiece({ item, position, areaWidth, areaHeight, draggable, onMove }
         styles.decor,
         draggable && styles.decorDragging,
         {
-          left: position.x * areaWidth - DECOR_WIDTH / 2,
-          top: position.y * areaHeight - DECOR_WIDTH * 0.31,
+          left: position.x * areaWidth - size / 2,
+          top: position.y * areaHeight - size * 0.96,
           zIndex: Math.round(position.y * 100),
         },
       ]}
+      accessible
       accessibilityLabel={item.name}
+      accessibilityHint={draggable ? 'Drag to move, or use the actions menu to move it or put it away.' : undefined}
+      accessibilityActions={draggable ? [
+        { name: 'left', label: 'Move left' },
+        { name: 'right', label: 'Move right' },
+        { name: 'back', label: 'Move back' },
+        { name: 'forward', label: 'Move forward' },
+        { name: 'remove', label: 'Put away' },
+      ] : undefined}
+      onAccessibilityAction={(event) => {
+        const steps = { left: [-NUDGE, 0], right: [NUDGE, 0], back: [0, -NUDGE], forward: [0, NUDGE] };
+        const step = steps[event.nativeEvent.actionName];
+        if (step) {
+          onMove(item._id, clamp(position.x + step[0], FLOOR.minX, FLOOR.maxX), clamp(position.y + step[1], FLOOR.minY, FLOOR.maxY));
+        } else if (event.nativeEvent.actionName === 'remove') {
+          onRemove?.(item._id);
+        }
+      }}
     >
-      <ItemSprite itemKey={item.imageKey} width={DECOR_WIDTH} />
+      <ItemSprite itemKey={item.imageKey} width={size} />
     </View>
   );
 }
@@ -124,18 +151,27 @@ export default function TankScreen({ navigation }) {
     if (isDecorating || !area.width) return;
     setFishPosition({
       x: clamp(event.nativeEvent.locationX / area.width, 0.06, 0.94),
-      y: clamp(event.nativeEvent.locationY / area.height, 0.45, 0.92),
+      y: clamp(event.nativeEvent.locationY / area.height, 0.3, 0.92),
     });
   };
 
   // put a piece in the tank or take it back
+  // put a piece on a free spot of the floor, or take it back to the inventory
   const togglePlaced = (itemId) => {
+    const placing = !layout[itemId];
     setLayout((prev) => {
       const next = { ...prev };
-      if (next[itemId]) delete next[itemId];
-      else next[itemId] = { x: 0.5, y: 0.72 };
+      if (next[itemId]) {
+        delete next[itemId];
+        return next;
+      }
+      const taken = Object.values(prev);
+      next[itemId] = DROP_SPOTS.find((spot) => !taken.some((t) => Math.hypot(t.x - spot.x, t.y - spot.y) < 0.08)) ?? DROP_SPOTS[0];
       return next;
     });
+    if (placing) setIsDecorating(true);
+    const name = ownedItems.find((item) => item._id === itemId)?.name ?? 'Decor';
+    AccessibilityInfo.announceForAccessibility?.(placing ? `${name} placed in your tank.` : `${name} put away.`);
   };
 
   const moveDecor = (itemId, x, y) => setLayout((prev) => ({ ...prev, [itemId]: { x, y } }));
@@ -175,10 +211,12 @@ export default function TankScreen({ navigation }) {
           <Text accessibilityRole="header" style={styles.title}>Your Tank</Text>
           <Text style={styles.subtitle}>A corner of the aquarium that feels like you.</Text>
 
-          <LinearGradient
-            colors={['#b9efe9', '#8fdcd6', '#f3e9c8', '#f7efd5']}
-            locations={[0, 0.55, 0.56, 1]}
+          <ImageBackground
+            source={require('../../assets/images/backgrounds/tankPortrait.jpg')}
+            resizeMode="cover"
             style={styles.room}
+            imageStyle={styles.roomImage}
+            accessibilityIgnoresInvertColors
           >
             <Pressable
               style={styles.roomInner}
@@ -195,11 +233,12 @@ export default function TankScreen({ navigation }) {
                   areaHeight={area.height}
                   draggable={isDecorating}
                   onMove={moveDecor}
+                  onRemove={togglePlaced}
                 />
               ))}
               <WqFish player={player} areaWidth={area.width} areaHeight={area.height} isSelf tint={fishColor} />
             </Pressable>
-          </LinearGradient>
+          </ImageBackground>
           <Text style={styles.footer}>{(me?.username ?? 'YOUR').toUpperCase()}{me ? "'S TANK" : ' TANK'} · FRIENDS ONLY</Text>
           {!!loadError && <Text accessibilityRole="alert" style={styles.error}>{loadError}</Text>}
         </View>
@@ -316,7 +355,9 @@ const styles = StyleSheet.create({
   card: { backgroundColor: WQ.surface, borderRadius: 22, gap: 8, padding: 14, ...WQ_SHADOW },
   title: { color: WQ.heading, fontFamily: WQ_FONT.bold, fontSize: 24 },
   subtitle: { color: WQ.text, fontFamily: WQ_FONT.regular, fontSize: 13 },
-  room: { aspectRatio: 1376 / 768, borderRadius: 20, overflow: 'hidden', width: '100%' },
+  // tall, portrait room (tankPortrait.jpg is 900 x 1800; the edges are cropped a little)
+  room: { aspectRatio: 0.62, borderRadius: 20, overflow: 'hidden', width: '100%' },
+  roomImage: { height: '100%', width: '100%' },
   roomInner: { flex: 1 },
   footer: { color: WQ.text, fontFamily: WQ_FONT.extra, fontSize: 11, letterSpacing: 0.5, textAlign: 'center' },
   cardTitle: { color: WQ.ink, fontFamily: WQ_FONT.bold, fontSize: 18 },

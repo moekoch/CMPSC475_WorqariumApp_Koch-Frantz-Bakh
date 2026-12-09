@@ -7,7 +7,7 @@ import { api, getToken } from '../lib/api';
 export const DEFAULT_SETTINGS = {
   reducedMotion: false,
   ambientAudio: false,
-  textSize: 'standard', // standard | large | larger
+  textSize: 'standard', // standard | large | larger | largest
   focusMinutes: 25,
   tankVisitors: 'friends',
   directMessages: 'friends',
@@ -17,7 +17,7 @@ export const DEFAULT_SETTINGS = {
 };
 
 // how much bigger text gets (the web app does the same: 20px / 22px on a 16px page, 18px / 20px on small screens)
-export const TEXT_SCALES = { standard: 1, large: 1.125, larger: 1.25 };
+export const TEXT_SCALES = { standard: 1, large: 1.125, larger: 1.25, largest: 1.4 };
 
 const SettingsContext = createContext({
   settings: DEFAULT_SETTINGS,
